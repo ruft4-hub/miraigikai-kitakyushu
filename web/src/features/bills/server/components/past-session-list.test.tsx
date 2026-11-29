@@ -9,6 +9,9 @@ const session = (
   overrides: Partial<SluggedDietSession> = {}
 ): SluggedDietSession => ({
   id: "s220",
+  session_type: null,
+  source_url: null,
+  is_sample: true,
   name: "第220回臨時国会",
   slug: "220-rinji",
   shugiin_url: null,
@@ -50,6 +53,39 @@ describe("PastSessionList", () => {
     expect(links[0]).toHaveTextContent("2025.10.24〜12.17");
     expect(links[0]).toHaveTextContent("23件");
     expect(links[1]).toHaveAttribute("href", "/kokkai/219-rinji/bills");
+  });
+
+  it("定例会とサンプル表示を出す", () => {
+    render(
+      <PastSessionList
+        sessions={[
+          {
+            session: session({ session_type: "regular" }),
+            billCount: 0,
+          },
+        ]}
+      />
+    );
+    expect(screen.getByText("定例会", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText("サンプルデータ")).toBeInTheDocument();
+  });
+
+  it("実データにはサンプル表示を出さない", () => {
+    render(
+      <PastSessionList
+        sessions={[
+          {
+            session: session({
+              session_type: "extraordinary",
+              is_sample: false,
+            }),
+            billCount: 0,
+          },
+        ]}
+      />
+    );
+    expect(screen.getByText("臨時会", { exact: true })).toBeInTheDocument();
+    expect(screen.queryByText("サンプルデータ")).not.toBeInTheDocument();
   });
 
   it("会期がなければ何も出さない", () => {

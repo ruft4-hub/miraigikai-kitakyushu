@@ -6,6 +6,9 @@ export type DietSession = {
   start_date: string;
   end_date: string;
   is_active: boolean;
+  session_type: "regular" | "extraordinary" | null;
+  source_url: string | null;
+  is_sample: boolean;
   created_at: string;
   updated_at: string;
 };

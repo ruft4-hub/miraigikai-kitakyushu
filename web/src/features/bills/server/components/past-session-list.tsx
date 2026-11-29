@@ -21,7 +21,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
           過去の会期一覧
         </h3>
         <p className="text-xs font-medium text-mirai-text">
-          会期ごとの提出法案をまとめて見られます
+          会期ごとの提出議案をまとめて見られます
         </p>
       </div>
 
@@ -36,6 +36,16 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
                 <span className="text-[15px] font-bold leading-normal">
                   {session.start_date.slice(0, 4)}年 {session.name}
                 </span>
+                {session.session_type && (
+                  <span className="text-xs font-medium text-mirai-text-muted">
+                    {session.session_type === "regular" ? "定例会" : "臨時会"}
+                  </span>
+                )}
+                {session.is_sample && (
+                  <span className="text-xs font-medium text-amber-700">
+                    サンプルデータ
+                  </span>
+                )}
                 <span className="text-xs font-medium text-mirai-text-muted">
                   {formatSessionPeriod(session.start_date, session.end_date)}
                 </span>

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@mirai-gikai/supabase";
+import type { DietSession } from "../../shared/types";
 
 export async function findAllDietSessions() {
   const supabase = createAdminClient();
@@ -10,7 +11,7 @@ export async function findAllDietSessions() {
     .order("start_date", { ascending: false });
 
   if (error) {
-    throw new Error(`国会会期の取得に失敗しました: ${error.message}`);
+    throw new Error(`会期の取得に失敗しました: ${error.message}`);
   }
 
   return data;
@@ -20,6 +21,9 @@ export async function createDietSessionRecord(input: {
   name: string;
   slug: string | null;
   shugiin_url: string | null;
+  session_type: DietSession["session_type"];
+  source_url: string | null;
+  is_sample: boolean;
   start_date: string;
   end_date: string;
 }) {
@@ -30,6 +34,9 @@ export async function createDietSessionRecord(input: {
       name: input.name,
       slug: input.slug,
       shugiin_url: input.shugiin_url,
+      session_type: input.session_type,
+      source_url: input.source_url,
+      is_sample: input.is_sample,
       start_date: input.start_date,
       end_date: input.end_date,
     })
@@ -37,7 +44,7 @@ export async function createDietSessionRecord(input: {
     .single();
 
   if (error) {
-    throw new Error(`国会会期の作成に失敗しました: ${error.message}`);
+    throw new Error(`会期の作成に失敗しました: ${error.message}`);
   }
 
   return data;
@@ -49,6 +56,9 @@ export async function updateDietSessionRecord(
     name: string;
     slug: string | null;
     shugiin_url: string | null;
+    session_type: DietSession["session_type"];
+    source_url: string | null;
+    is_sample: boolean;
     start_date: string;
     end_date: string;
   }
@@ -60,6 +70,9 @@ export async function updateDietSessionRecord(
       name: input.name,
       slug: input.slug,
       shugiin_url: input.shugiin_url,
+      session_type: input.session_type,
+      source_url: input.source_url,
+      is_sample: input.is_sample,
       start_date: input.start_date,
       end_date: input.end_date,
     })
@@ -68,7 +81,7 @@ export async function updateDietSessionRecord(
     .single();
 
   if (error) {
-    throw new Error(`国会会期の更新に失敗しました: ${error.message}`);
+    throw new Error(`会期の更新に失敗しました: ${error.message}`);
   }
 
   return data;
@@ -79,7 +92,7 @@ export async function deleteDietSessionRecord(id: string) {
   const { error } = await supabase.from("diet_sessions").delete().eq("id", id);
 
   if (error) {
-    throw new Error(`国会会期の削除に失敗しました: ${error.message}`);
+    throw new Error(`会期の削除に失敗しました: ${error.message}`);
   }
 }
 

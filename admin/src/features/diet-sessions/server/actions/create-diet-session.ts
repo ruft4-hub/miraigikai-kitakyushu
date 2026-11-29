@@ -9,6 +9,7 @@ import { getErrorMessage } from "@/lib/utils/get-error-message";
 import { trimOrNull } from "@/lib/utils/normalize-string";
 import type { CreateDietSessionInput } from "../../shared/types";
 import { validateDateRange } from "../../shared/utils/validate-date-range";
+import { validateSessionMetadata } from "../../shared/utils/validate-session-metadata";
 import { validateSlug } from "../../shared/utils/validate-slug";
 import { createDietSessionRecord } from "../repositories/diet-session-repository";
 
@@ -34,6 +35,11 @@ export async function createDietSession(input: CreateDietSessionInput) {
       return { error: slugError };
     }
 
+    const metadataError = validateSessionMetadata(input);
+    if (metadataError) {
+      return { error: metadataError };
+    }
+
     const dateRangeError = validateDateRange(input.start_date, input.end_date);
     if (dateRangeError) {
       return { error: dateRangeError };
@@ -43,6 +49,9 @@ export async function createDietSession(input: CreateDietSessionInput) {
       name: input.name.trim(),
       slug: trimOrNull(input.slug),
       shugiin_url: trimOrNull(input.shugiin_url),
+      session_type: input.session_type,
+      source_url: trimOrNull(input.source_url),
+      is_sample: input.is_sample,
       start_date: input.start_date,
       end_date: input.end_date,
     });
@@ -52,7 +61,7 @@ export async function createDietSession(input: CreateDietSessionInput) {
   } catch (error) {
     console.error("Create diet session error:", error);
     return {
-      error: getErrorMessage(error, "国会会期の作成中にエラーが発生しました"),
+      error: getErrorMessage(error, "会期の作成中にエラーが発生しました"),
     };
   }
 }
