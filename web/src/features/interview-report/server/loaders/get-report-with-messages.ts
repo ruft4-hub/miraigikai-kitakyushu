@@ -11,9 +11,9 @@ import {
   selectPrimaryBillContent,
 } from "../../shared/utils/public-report-display";
 import {
-  countPublicReportsByBillId,
   findBillWithContentById,
   findMessagesBySessionId,
+  findPublicReportWithSessionById,
   findReportWithSessionById,
 } from "../repositories/interview-report-repository";
 
@@ -83,6 +83,10 @@ export async function getReportWithMessages(
   // Fetch messages
   let messages: InterviewMessage[];
   try {
+    if (!isOwner && !(await findPublicReportWithSessionById(reportId))) {
+      return null;
+    }
+
     messages = await findMessagesBySessionId(report.interview_session_id);
   } catch (error) {
     console.error("Failed to fetch interview messages:", error);

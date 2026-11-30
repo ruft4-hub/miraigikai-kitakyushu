@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { DietSession } from "../../shared/types";
 import { findCurrentDietSession } from "../repositories/diet-session-repository";
 
@@ -23,7 +24,11 @@ const _getCachedCurrentDietSession = unstable_cache(
   async (targetDate: string): Promise<DietSession | null> => {
     return findCurrentDietSession(targetDate);
   },
-  ["current-diet-session"],
+  [
+    "get-current-diet-session",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 3600, // 1時間（3600秒）
     tags: [CACHE_TAGS.DIET_SESSIONS],

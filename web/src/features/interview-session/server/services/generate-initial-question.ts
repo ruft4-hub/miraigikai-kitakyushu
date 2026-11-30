@@ -1,12 +1,11 @@
 import "server-only";
 
-import { Output, generateText, type LanguageModel } from "ai";
+import { generateText, type LanguageModel, Output } from "ai";
 import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id-admin";
 import {
   isWithinDailyCostLimit,
   recordChatUsage,
 } from "@/features/chat/server/services/cost-tracker";
-import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
 import { DEFAULT_INTERVIEW_CHAT_MODEL } from "@/lib/ai/models";
 import { env } from "@/lib/env";
@@ -15,12 +14,14 @@ import type { InterviewMessage } from "../../shared/types";
 import { overrideInitialTopicTitle } from "../../shared/utils/override-initial-topic-title";
 import { createInterviewMessage } from "../repositories/interview-session-repository";
 import { buildInterviewSystemPrompt } from "../utils/build-interview-system-prompt";
+import { requireInterviewAccess } from "../utils/require-interview-access";
 
 type GenerateInitialQuestionParams = {
   sessionId: string;
   billId: string;
   interviewConfigId: string;
   userId: string;
+  previewToken?: string;
   deps?: GenerateQuestionDeps;
 };
 
@@ -37,20 +38,28 @@ export async function generateInitialQuestion({
   billId,
   interviewConfigId,
   userId,
+  previewToken,
   deps,
 }: GenerateInitialQuestionParams): Promise<InterviewMessage | null> {
   try {
-    // インタビュー設定と法案情報を取得
-    // どちらもサーバーサイドでの生成処理のため、常にAdmin用（非公開制限なし）を使用する
-    const [interviewConfig, bill, questions] = await Promise.all([
-      getInterviewConfigAdmin(billId),
-      getBillByIdAdmin(billId),
-      getInterviewQuestions(interviewConfigId),
-    ]);
+    const { config: interviewConfig, isPreview } = await requireInterviewAccess(
+      {
+        billId,
+        interviewConfigId,
+        previewToken,
+      }
+    );
 
-    if (!interviewConfig) {
-      throw new Error("Interview config not found");
+    const bill = await getBillByIdAdmin(billId);
+
+    if (
+      !bill ||
+      (!isPreview && (bill.is_sample || bill.publish_status !== "published"))
+    ) {
+      throw new Error("Bill not found");
     }
+
+    const questions = await getInterviewQuestions(interviewConfig.id);
 
     // プロンプトを構築（初期質問なので currentStage は chat、askedQuestionIds は空）
     const systemPrompt = buildInterviewSystemPrompt({

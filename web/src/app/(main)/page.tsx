@@ -21,6 +21,7 @@ import { HomeChatClient } from "@/features/chat/client/components/home-chat-clie
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
 import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
@@ -92,9 +93,11 @@ export default async function Home() {
 
       <Container>
         <div className="pt-4">
-          <p className="mb-4 text-sm text-mirai-text-secondary">
-            現在は開発中のため、掲載議案は国会のサンプルデータです。北九州市議会の実際の議案ではありません。
-          </p>
+          {getVisibleSampleFlags().includes(true) && (
+            <p className="mb-4 text-sm text-mirai-text-secondary">
+              開発用サンプルデータの表示が有効になっています。サンプル議案は北九州市議会の実際の議案ではありません。
+            </p>
+          )}
           <CategoryTabs
             billsByTag={billsByTag}
             featuredAnchor={inSession ? FEATURED_ANCHOR : undefined}

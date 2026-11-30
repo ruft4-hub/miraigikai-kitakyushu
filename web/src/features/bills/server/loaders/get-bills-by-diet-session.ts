@@ -2,11 +2,12 @@ import { unstable_cache } from "next/cache";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { BillWithContent } from "../../shared/types";
 import {
+  findBillIdsWithPublicInterview,
   findPublishedBillsByDietSession,
   findTagsByBillIds,
-  findBillIdsWithPublicInterview,
 } from "../repositories/bill-repository";
 
 /**
@@ -54,7 +55,11 @@ const _getCachedBillsByDietSession = unstable_cache(
 
     return billsWithContent;
   },
-  ["bills-by-diet-session"],
+  [
+    "get-bills-by-diet-session",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 600, // 10分
     tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],

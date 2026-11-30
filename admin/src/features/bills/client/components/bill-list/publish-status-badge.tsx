@@ -49,6 +49,7 @@ export function PublishStatusBadge({
 }: PublishStatusBadgeProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const currentConfig = PUBLISH_STATUS_CONFIG[publishStatus];
   const CurrentIcon = currentConfig.icon;
@@ -59,20 +60,35 @@ export function PublishStatusBadge({
       return;
     }
 
+    setError(null);
     setIsSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("billId", billId);
       formData.append("newStatus", newStatus);
-      await updatePublishStatusAction(formData);
+      const result = await updatePublishStatusAction(formData);
+
+      if (!result.success) {
+        setError(result.error || "ステータスの更新に失敗しました");
+        return;
+      }
+
       setOpen(false);
+    } catch {
+      setError("ステータスの更新に失敗しました");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        if (!value) setError(null);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -89,6 +105,11 @@ export function PublishStatusBadge({
           <h4 className="text-xs leading-none font-medium text-gray-500">
             公開ステータス
           </h4>
+          {error && (
+            <p role="alert" className="text-xs text-red-600">
+              {error}
+            </p>
+          )}
           <div className="flex flex-col gap-1">
             {(
               Object.entries(PUBLISH_STATUS_CONFIG) as [

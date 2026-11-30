@@ -25,6 +25,7 @@ const makeBill = (
   source_url: null,
   result_source_url: null,
   is_sample: true,
+  required_session_is_sample: null,
   proposal_type: "cabinet",
   shugiin_url: null,
   slug: null,

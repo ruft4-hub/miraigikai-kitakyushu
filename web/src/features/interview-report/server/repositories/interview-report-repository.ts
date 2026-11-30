@@ -146,11 +146,16 @@ export async function findPublicReportWithSessionById(reportId: string) {
   const { data, error } = await supabase
     .from("interview_report")
     .select(
-      "*, interview_sessions(started_at, completed_at, interview_configs(bill_id))"
+      "*, interview_sessions!inner(started_at, completed_at, interview_configs!inner(bill_id, bills!inner(id)))"
     )
     .eq("id", reportId)
     .eq("is_public_by_admin", true)
     .eq("is_public_by_user", true)
+    .eq(
+      "interview_sessions.interview_configs.bills.publish_status",
+      "published"
+    )
+    .eq("interview_sessions.interview_configs.bills.is_sample", false)
     .single();
 
   if (error) {

@@ -10,6 +10,36 @@ export type BillInsert = Database["public"]["Tables"]["bills"]["Insert"];
 export type BillPublishStatus = "draft" | "published" | "coming_soon";
 
 // 共通のバリデーションスキーマ
+const officialUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URLは2048文字以内で入力してください")
+  .refine((value) => {
+    if (value === "") return true;
+    const lowerValue = value.toLowerCase();
+    if (
+      !lowerValue.startsWith("http://") &&
+      !lowerValue.startsWith("https://")
+    ) {
+      return false;
+    }
+
+    try {
+      const url = new URL(value);
+      return (
+        (url.protocol === "http:" || url.protocol === "https:") &&
+        Boolean(url.hostname) &&
+        !url.username &&
+        !url.password
+      );
+    } catch {
+      return false;
+    }
+  }, "有効なHTTP・HTTPSのURLを入力してください")
+  .transform((value) => (value === "" ? null : value))
+  .nullable()
+  .optional();
+
 const billBaseSchema = z.object({
   name: z
     .string()
@@ -34,6 +64,23 @@ const billBaseSchema = z.object({
     .string()
     .max(500, "ステータス備考は500文字以内で入力してください")
     .nullable(),
+  bill_number: z
+    .string()
+    .trim()
+    .max(100, "議案番号は100文字以内で入力してください")
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional(),
+  proposer: z
+    .string()
+    .trim()
+    .max(200, "提出者名は200文字以内で入力してください")
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional(),
+  source_url: officialUrlSchema,
+  result_source_url: officialUrlSchema,
+  is_sample: z.boolean().optional(),
   decision_result: z
     .string()
     .trim()

@@ -4,6 +4,7 @@ import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/type
 import { getPreviousDietSession } from "@/features/diet-sessions/server/loaders/get-previous-diet-session";
 import type { DietSession } from "@/features/diet-sessions/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { BillWithContent } from "../../shared/types";
 import {
   findBillIdsWithPublicInterview,
@@ -79,7 +80,11 @@ const _getCachedPreviousSessionBills = unstable_cache(
 
     return billsWithContent;
   },
-  ["previous-session-bills"],
+  [
+    "get-previous-session-bills",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 600, // 10分
     tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],

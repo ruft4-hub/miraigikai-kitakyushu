@@ -81,6 +81,14 @@ export async function updateDietSessionRecord(
     .single();
 
   if (error) {
+    if (
+      error.code === "23503" &&
+      error.message.includes("fk_local_bill_publication_session")
+    ) {
+      throw new Error(
+        "公開・掲載予定の実議案が紐付いているため、会期をサンプルデータに変更できません。"
+      );
+    }
     throw new Error(`会期の更新に失敗しました: ${error.message}`);
   }
 
@@ -92,6 +100,16 @@ export async function deleteDietSessionRecord(id: string) {
   const { error } = await supabase.from("diet_sessions").delete().eq("id", id);
 
   if (error) {
+    if (
+      (error.code === "23503" &&
+        error.message.includes("fk_local_bill_publication_session")) ||
+      (error.code === "23514" &&
+        error.message.includes("chk_local_bill_publication_metadata"))
+    ) {
+      throw new Error(
+        "公開・掲載予定の実議案が紐付いているため、会期を削除できません。"
+      );
+    }
     throw new Error(`会期の削除に失敗しました: ${error.message}`);
   }
 }

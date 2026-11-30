@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+import { BillPublicationValidationError } from "@/features/bills-edit/shared/utils/map-bill-db-error";
 import {
   invalidateWebCache,
   WEB_CACHE_TAGS,
@@ -18,20 +19,26 @@ interface UpdatePublishStatusResult {
 export async function updatePublishStatusAction(formData: FormData) {
   await requireAdmin();
 
-  const billId = formData.get("billId") as string;
-  const newStatus = formData.get("newStatus") as BillPublishStatus;
+  const billId = formData.get("billId");
+  const newStatus = formData.get("newStatus");
 
-  if (!billId || !newStatus) {
-    throw new Error("必要なパラメータが不足しています");
+  if (
+    typeof billId !== "string" ||
+    !billId ||
+    (newStatus !== "draft" &&
+      newStatus !== "published" &&
+      newStatus !== "coming_soon")
+  ) {
+    return { success: false, error: "公開ステータスの指定が不正です" };
   }
 
   const result = await _updateBillPublishStatus(billId, newStatus);
 
-  if (!result.success) {
-    throw new Error(result.error || "ステータスの更新に失敗しました");
+  if (result.success) {
+    revalidatePath("/bills");
   }
 
-  revalidatePath("/bills");
+  return result;
 }
 
 async function _updateBillPublishStatus(
@@ -49,7 +56,10 @@ async function _updateBillPublishStatus(
     console.error("Error updating publish status:", error);
     return {
       success: false,
-      error: "ステータスの更新に失敗しました",
+      error:
+        error instanceof BillPublicationValidationError
+          ? error.message
+          : "ステータスの更新に失敗しました",
     };
   }
 }

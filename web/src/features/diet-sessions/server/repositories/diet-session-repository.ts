@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { DietSession, SluggedDietSession } from "../../shared/types";
 
 /**
@@ -11,6 +12,7 @@ export async function findActiveDietSession(): Promise<DietSession | null> {
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("is_active", true)
     .maybeSingle();
 
@@ -33,6 +35,7 @@ export async function findCurrentDietSession(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .lte("start_date", targetDate)
     .gte("end_date", targetDate)
     .order("start_date", { ascending: false })
@@ -58,6 +61,7 @@ export async function findDietSessionBySlug(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("slug", slug)
     .maybeSingle();
 
@@ -80,6 +84,7 @@ export async function findPreviousDietSession(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .lt("start_date", beforeStartDate)
     .order("start_date", { ascending: false })
     .limit(1)
@@ -108,6 +113,7 @@ export async function findLatestClosedDietSession(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .lt("end_date", onDate)
     .order("end_date", { ascending: false })
     .limit(1)
@@ -135,6 +141,7 @@ export async function findDietSessionsBefore(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
+    .in("is_sample", getVisibleSampleFlags())
     .lt("start_date", beforeStartDate)
     .not("slug", "is", null)
     .order("start_date", { ascending: false });

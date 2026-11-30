@@ -42,6 +42,7 @@ const baseBill: BillWithContent = {
   source_url: null,
   result_source_url: null,
   is_sample: true,
+  required_session_is_sample: null,
   proposal_type: "cabinet",
   is_featured: false,
   is_review_completed: true,

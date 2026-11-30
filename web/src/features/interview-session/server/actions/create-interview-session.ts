@@ -5,8 +5,16 @@ import { createInterviewSessionCore } from "../services/create-interview-session
 
 export async function createInterviewSession({
   interviewConfigId,
+  billId,
+  previewToken,
 }: {
   interviewConfigId: string;
+  billId?: string;
+  previewToken?: string;
 }): Promise<InterviewSession> {
-  return createInterviewSessionCore({ interviewConfigId });
+  return createInterviewSessionCore({
+    interviewConfigId,
+    billId,
+    previewToken,
+  });
 }

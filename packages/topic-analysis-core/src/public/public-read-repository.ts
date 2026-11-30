@@ -11,6 +11,27 @@ import type {
   RawTranscriptMessageRow,
 } from "./public-types";
 
+/**
+ * 一般公開の対象となる実議案か確認する。
+ */
+async function isPublicRealBill(billId: string): Promise<boolean> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("bills")
+    .select("id")
+    .eq("id", billId)
+    .eq("publish_status", "published")
+    .eq("is_sample", false)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to check public bill: ${error.message}`);
+  }
+
+  return data !== null;
+}
+
 export type PublishedAnalysisData = {
   meta: PublishedVersionMeta;
   rawTopics: RawTopicRow[];
@@ -102,6 +123,8 @@ async function fetchAnalysisData(
 export async function findPublishedAnalysis(
   billId: string
 ): Promise<PublishedAnalysisData | null> {
+  if (!(await isPublicRealBill(billId))) return null;
+
   const supabase = createAdminClient();
   // bill ごと公開は最大1版（one_published_per_bill）。
   const { data: version, error } = await supabase
@@ -205,6 +228,8 @@ export async function findRespondentRows(
 export async function findPublicBillRespondentRows(
   billId: string
 ): Promise<RawRespondentRow[]> {
+  if (!(await isPublicRealBill(billId))) return [];
+
   return findRespondentRows(billId, PUBLIC_REPORT_FILTER);
 }
 

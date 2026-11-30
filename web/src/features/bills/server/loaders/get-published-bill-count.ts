@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import { countPublishedBillsByDietSession } from "../repositories/bill-repository";
 
 /**
@@ -28,6 +29,10 @@ const _getCachedPublishedBillCount = unstable_cache(
     difficultyLevel: DifficultyLevelEnum
   ): Promise<number> =>
     countPublishedBillsByDietSession(dietSessionId, difficultyLevel),
-  ["published-bill-count-by-session"],
+  [
+    "get-published-bill-count",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   { revalidate: 600, tags: [CACHE_TAGS.BILLS] }
 );

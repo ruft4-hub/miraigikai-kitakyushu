@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { DietSession } from "../../shared/types";
 import { findLatestClosedDietSession } from "../repositories/diet-session-repository";
 
@@ -25,6 +26,10 @@ export async function getLatestClosedDietSession(
 const _getCachedLatestClosedDietSession = unstable_cache(
   async (onDate: string): Promise<DietSession | null> =>
     findLatestClosedDietSession(onDate),
-  ["latest-closed-diet-session"],
+  [
+    "get-latest-closed-diet-session",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   { revalidate: 3600, tags: [CACHE_TAGS.DIET_SESSIONS] }
 );

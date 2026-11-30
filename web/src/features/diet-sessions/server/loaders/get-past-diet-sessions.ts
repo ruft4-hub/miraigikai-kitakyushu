@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { SluggedDietSession } from "../../shared/types";
 import { findDietSessionsBefore } from "../repositories/diet-session-repository";
 import { getActiveDietSession } from "./get-active-diet-session";
@@ -28,6 +29,10 @@ export async function getPastDietSessions(): Promise<SluggedDietSession[]> {
 const _getCachedPastDietSessions = unstable_cache(
   async (activeStartDate: string): Promise<SluggedDietSession[]> =>
     findDietSessionsBefore(activeStartDate),
-  ["past-diet-sessions"],
+  [
+    "get-past-diet-sessions",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   { revalidate: 3600, tags: [CACHE_TAGS.DIET_SESSIONS] }
 );

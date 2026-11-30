@@ -1,19 +1,21 @@
 import "server-only";
 
+import type { LanguageModel } from "ai";
 import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
 import { generateInitialQuestion } from "@/features/interview-session/server/services/generate-initial-question";
-import type { LanguageModel } from "ai";
 import type { InterviewMessage, InterviewSession } from "../../shared/types";
 import {
   createInterviewSessionRecord,
   findActiveInterviewSession,
   findInterviewMessagesBySessionId,
 } from "../repositories/interview-session-repository";
+import { requireInterviewAccess } from "../utils/require-interview-access";
 import type { GetUserFn } from "../utils/verify-session-ownership";
 
 type InitializeInterviewChatDeps = {
   getUser?: GetUserFn;
   model?: LanguageModel;
+  previewToken?: string;
 };
 
 type InitializeInterviewChatResult = {
@@ -43,6 +45,12 @@ export async function initializeInterviewChat(
     );
   }
 
+  await requireInterviewAccess({
+    billId,
+    interviewConfigId,
+    previewToken: deps?.previewToken,
+  });
+
   // セッション取得または作成
   let session = await findActiveInterviewSession(interviewConfigId, user.id);
   if (!session) {
@@ -62,6 +70,7 @@ export async function initializeInterviewChat(
       billId,
       interviewConfigId,
       userId: user.id,
+      previewToken: deps?.previewToken,
       deps: { model: deps?.model },
     });
 

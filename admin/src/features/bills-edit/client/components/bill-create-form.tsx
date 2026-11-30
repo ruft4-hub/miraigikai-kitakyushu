@@ -20,10 +20,6 @@ interface BillCreateFormProps {
 export function BillCreateForm({ dietSessions }: BillCreateFormProps) {
   const { isSubmitting, error, handleSubmit, handleCancel } = useBillForm();
 
-  // Default to the latest session (first in the list, sorted by start_date desc)
-  const defaultDietSessionId =
-    dietSessions.length > 0 ? dietSessions[0].id : null;
-
   const form = useForm<BillCreateInput>({
     resolver: zodResolver(billCreateSchema),
     defaultValues: {
@@ -32,11 +28,14 @@ export function BillCreateForm({ dietSessions }: BillCreateFormProps) {
       originating_house: null,
       proposal_type: null,
       status_note: null,
+      bill_number: null,
+      proposer: null,
+      source_url: null,
+      result_source_url: null,
+      is_sample: true,
       decision_result: null,
       decision_date: null,
-      submitted_date: new Date().toLocaleDateString("sv-SE", {
-        timeZone: "Asia/Tokyo",
-      }),
+      submitted_date: "",
       thumbnail_url: null,
       share_thumbnail_url: null,
       shugiin_url: null,
@@ -44,7 +43,7 @@ export function BillCreateForm({ dietSessions }: BillCreateFormProps) {
       is_featured: false,
       is_review_completed: false,
       article_kind: "standard",
-      diet_session_id: defaultDietSessionId,
+      diet_session_id: null,
       knowledge_source: "",
       use_knowledge_source_in_chat: false,
     },

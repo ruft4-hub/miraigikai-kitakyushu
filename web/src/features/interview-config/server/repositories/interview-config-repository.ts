@@ -5,7 +5,7 @@ import { createAdminClient } from "@mirai-gikai/supabase";
 /**
  * bill_idから公開ステータスのインタビュー設定を取得
  */
-export async function findPublicInterviewConfigByBillId(billId: string) {
+export async function findPreviewPublicInterviewConfigByBillId(billId: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("interview_configs")
@@ -53,4 +53,27 @@ export async function findInterviewQuestionsByConfigId(
   }
 
   return data;
+}
+
+/**
+ * 公開済みの実議案に紐づく公開インタビュー設定を取得する。
+ */
+export async function findPublicInterviewConfigByBillId(billId: string) {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("interview_configs")
+    .select("*, bills!inner(id)")
+    .eq("bill_id", billId)
+    .eq("status", "public")
+    .eq("bills.publish_status", "published")
+    .eq("bills.is_sample", false)
+    .is("deleted_at", null)
+    .single();
+
+  if (!data) return { data: null, error };
+
+  const { bills: _bill, ...config } = data;
+
+  return { data: config, error };
 }

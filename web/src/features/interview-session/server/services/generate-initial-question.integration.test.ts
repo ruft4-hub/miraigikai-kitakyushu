@@ -1,12 +1,14 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   adminClient,
-  createTestUser,
-  cleanupTestUser,
-  createTestInterviewData,
   cleanupTestBill,
+  cleanupTestDietSession,
+  cleanupTestUser,
+  createTestDietSession,
+  createTestInterviewData,
+  createTestUser,
   type TestUser,
 } from "@test-utils/utils";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createGenerateMock } from "@/test-utils/mock-language-model";
 import { generateInitialQuestion } from "./generate-initial-question";
 
@@ -32,6 +34,7 @@ describe("generateInitialQuestion 統合テスト", () => {
   let sessionId: string;
   let billId: string;
   let interviewConfigId: string;
+  let councilSessionId: string;
 
   beforeEach(async () => {
     testUser = await createTestUser();
@@ -39,10 +42,44 @@ describe("generateInitialQuestion 統合テスト", () => {
     sessionId = data.session.id;
     billId = data.bill.id;
     interviewConfigId = data.config.id;
+
+    const councilSession = await createTestDietSession();
+    councilSessionId = councilSession.id;
+
+    const { error: councilError } = await adminClient
+      .from("diet_sessions")
+      .update({
+        is_sample: false,
+        session_type: "regular",
+        source_url: "https://" + "example.com/test-session",
+      })
+      .eq("id", councilSessionId);
+
+    if (councilError) throw councilError;
+
+    const { error: billError } = await adminClient
+      .from("bills")
+      .update({
+        is_sample: false,
+        publish_status: "published",
+        originating_house: null,
+        proposal_type: "mayor",
+        bill_number: "TEST-001",
+        proposer: "検証用提出者",
+        source_url: "https://" + "example.com/test-bill",
+        diet_session_id: councilSessionId,
+      })
+      .eq("id", billId);
+
+    if (billError) throw billError;
   });
 
   afterEach(async () => {
     await cleanupTestBill(billId);
+    if (councilSessionId) {
+      await cleanupTestDietSession(councilSessionId);
+    }
+
     await cleanupTestUser(testUser.id);
   });
 

@@ -24,6 +24,7 @@ const baseBill: Bill = {
   source_url: null,
   result_source_url: null,
   is_sample: true,
+  required_session_is_sample: null,
   proposal_type: "cabinet",
   publish_status: "published",
   published_at: null,
@@ -90,6 +91,16 @@ describe("prepareBillForDuplication", () => {
     expect(result.is_sample).toBe(true);
     expect(result).not.toHaveProperty("status_order");
     expect(result).not.toHaveProperty("publish_status_order");
+  });
+
+  it("自動生成カラムを複製対象から除外する", () => {
+    const result = prepareBillForDuplication({
+      ...baseBill,
+      is_sample: false,
+      required_session_is_sample: false,
+    });
+
+    expect(result).not.toHaveProperty("required_session_is_sample");
   });
 
   it("その他のフィールドを保持する", () => {

@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { SuggestableBill } from "../../shared/utils/suggest-bills";
 import { findPublishedBillsForSuggest } from "../repositories/bill-repository";
 
@@ -33,6 +34,10 @@ const _getCachedSuggestableBills = unstable_cache(
         .filter((tag): tag is NonNullable<typeof tag> => tag !== null),
     }));
   },
-  ["suggestable-bills"],
+  [
+    "get-suggestable-bills",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   { revalidate: 600, tags: [CACHE_TAGS.BILLS] }
 );

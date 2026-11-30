@@ -1,13 +1,16 @@
 import {
   adminClient,
   cleanupTestBill,
+  cleanupTestDietSession,
   cleanupTestUser,
+  createTestDietSession,
   createTestInterviewData,
   createTestUser,
   type TestUser,
 } from "@test-utils/utils";
 import { convertArrayToReadableStream, MockLanguageModelV3 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { getBillByIdAdmin } from "@/features/bills/server/loaders/get-bill-by-id-admin";
 import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { createStreamMock } from "@/test-utils/mock-language-model";
 import type { InterviewSession } from "../../shared/types";
@@ -111,6 +114,8 @@ describe("handleInterviewChatRequest 統合テスト", () => {
   let testUser: TestUser;
   let sessionId: string;
   let billId: string;
+  let councilSessionId: string;
+  let bill: NonNullable<Awaited<ReturnType<typeof getBillByIdAdmin>>>;
   let session: InterviewSession;
   let config: InterviewConfig;
 
@@ -121,11 +126,84 @@ describe("handleInterviewChatRequest 統合テスト", () => {
     billId = data.bill.id;
     session = data.session;
     config = data.config;
+
+    const councilSession = await createTestDietSession();
+    councilSessionId = councilSession.id;
+
+    const { error: councilError } = await adminClient
+      .from("diet_sessions")
+      .update({
+        is_sample: false,
+        session_type: "regular",
+        source_url: "https://" + "example.com/test-session",
+      })
+      .eq("id", councilSessionId);
+
+    if (councilError) throw councilError;
+
+    const { error: billError } = await adminClient
+      .from("bills")
+      .update({
+        is_sample: false,
+        publish_status: "published",
+        originating_house: null,
+        proposal_type: "mayor",
+        bill_number: "TEST-001",
+        proposer: "検証用提出者",
+        source_url: "https://" + "example.com/test-bill",
+        diet_session_id: councilSessionId,
+      })
+      .eq("id", billId);
+
+    if (billError) throw billError;
+
+    const loadedBill = await getBillByIdAdmin(billId);
+
+    if (!loadedBill) throw new Error("Test bill not found");
+
+    bill = loadedBill;
   });
 
   afterEach(async () => {
     await cleanupTestBill(billId);
+    if (councilSessionId) {
+      await cleanupTestDietSession(councilSessionId);
+    }
+
     await cleanupTestUser(testUser.id);
+  });
+
+  it.each([
+    ["サンプル議案", { is_sample: true }],
+    ["下書き議案", { publish_status: "draft" as const }],
+  ])("%sのチャット継続を拒否する", async (_, update) => {
+    const { error } = await adminClient
+      .from("bills")
+      .update(update)
+      .eq("id", billId);
+
+    expect(error).toBeNull();
+
+    const { model, prompts } = createCapturingStreamMock(validChatResponse);
+
+    await expect(
+      handleInterviewChatRequest({
+        messages: [{ role: "user", content: "テスト質問" }],
+        billId,
+        currentStage: "chat",
+        userId: testUser.id,
+        deps: {
+          chatModel: model,
+          getBill: async () => bill,
+          getInterviewConfig: async () => config,
+          getSession: async () => session,
+          getMessages: async () => [],
+        },
+      })
+    ).rejects.toThrow("Interview config is not available");
+
+    expect(prompts).toHaveLength(0);
+    expect(await findInterviewMessagesBySessionId(sessionId)).toHaveLength(0);
   });
 
   describe("chatフェーズ", () => {
@@ -141,7 +219,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           chatModel: mockModel,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -174,7 +252,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           chatModel: mockModel,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -212,7 +290,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           chatModel: mockModel,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -242,7 +320,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           summaryModel: mockModel,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -279,7 +357,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           summaryModel: model,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -321,7 +399,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         userId: testUser.id,
         deps: {
           summaryModel: model,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],
@@ -371,7 +449,7 @@ describe("handleInterviewChatRequest 統合テスト", () => {
         deps: {
           summaryModel: summaryMock,
           chatModel: chatMock,
-          getBill: async () => null,
+          getBill: async () => bill,
           getInterviewConfig: async () => config,
           getSession: async () => session,
           getMessages: async () => [],

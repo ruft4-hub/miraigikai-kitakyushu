@@ -25,8 +25,11 @@ const getCachedReportCounts = unstable_cache(
     // unstable_cache は Map を返せないので配列で保存する。
     return [...counts.entries()];
   },
-  ["bills-public-report-counts"],
-  { revalidate: 60, tags: [CACHE_TAGS.PUBLIC_INTERVIEW_REPORTS] }
+  ["bills-public-report-counts", "local-council-v1"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.PUBLIC_INTERVIEW_REPORTS, CACHE_TAGS.BILLS],
+  }
 );
 
 /**

@@ -242,6 +242,42 @@ export function BillFormFields({
 
       <FormField
         control={control}
+        name="bill_number"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>議案番号</FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                placeholder="議案第○号"
+                maxLength={100}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="proposer"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>提出者名</FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                placeholder="市長・議員名など"
+                maxLength={200}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
         name="decision_result"
         render={({ field }) => (
           <FormItem>
@@ -286,11 +322,13 @@ export function BillFormFields({
         name="submitted_date"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>法案提出日 *</FormLabel>
+            <FormLabel>議案提出日</FormLabel>
             <FormControl>
               <Input type="date" {...field} />
             </FormControl>
-            <FormDescription>法案の提出日を設定してください</FormDescription>
+            <FormDescription>
+              公式資料で確認できた提出日を入力してください。不明な場合は空欄にしてください。
+            </FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -348,6 +386,42 @@ export function BillFormFields({
 
       <FormField
         control={control}
+        name="source_url"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>公式情報源URL</FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                placeholder="https://..."
+                maxLength={2048}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="result_source_url"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>議決情報源URL</FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                placeholder="https://..."
+                maxLength={2048}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
         name="shugiin_url"
         render={({ field }) => (
           <FormItem>
@@ -395,8 +469,10 @@ export function BillFormFields({
           <FormItem>
             <FormLabel>会期</FormLabel>
             <Select
-              onValueChange={field.onChange}
-              value={field.value ?? undefined}
+              onValueChange={(value) =>
+                field.onChange(value === "none" ? null : value)
+              }
+              value={field.value ?? "none"}
             >
               <FormControl>
                 <SelectTrigger>
@@ -404,9 +480,11 @@ export function BillFormFields({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
+                <SelectItem value="none">未設定</SelectItem>
                 {dietSessions.map((session) => (
                   <SelectItem key={session.id} value={session.id}>
                     {session.name}（{session.start_date}〜{session.end_date}）
+                    {session.is_sample ? "【サンプル】" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -419,6 +497,27 @@ export function BillFormFields({
         )}
       />
 
+      <FormField
+        control={control}
+        name="is_sample"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start gap-3 rounded-md border p-4">
+            <FormControl>
+              <Checkbox
+                checked={field.value ?? true}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
+            </FormControl>
+            <div className="space-y-1">
+              <FormLabel>サンプルデータ</FormLabel>
+              <FormDescription>
+                開発・動作検証用の議案として扱います。
+              </FormDescription>
+              <FormMessage />
+            </div>
+          </FormItem>
+        )}
+      />
       <FormField
         control={control}
         name="is_featured"

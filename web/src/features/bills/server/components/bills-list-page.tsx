@@ -191,9 +191,11 @@ export async function BillsListPage({
           <BillsSortSelect params={params} />
         </div>
 
-        <p className="mb-4 text-sm text-mirai-text-secondary">
-          現在は開発中のため、掲載議案は国会のサンプルデータです。北九州市議会の実際の議案ではありません。
-        </p>
+        {bills.some((bill) => bill.is_sample) && (
+          <p className="mb-4 text-sm text-mirai-text-secondary">
+            この一覧には開発用サンプルデータが含まれています。
+          </p>
+        )}
         {bills.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-mirai-border bg-white px-6 py-16 text-center">
             <Search

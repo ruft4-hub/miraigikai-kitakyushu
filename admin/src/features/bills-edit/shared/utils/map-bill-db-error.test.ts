@@ -33,3 +33,36 @@ describe("mapBillDbError", () => {
     );
   });
 });
+
+describe("地方議会向けの公開制約エラー", () => {
+  it.each([
+    [
+      "23514",
+      "chk_local_bill_publication_metadata",
+      "公開するには、議案番号・提出者名・公式情報源URL・会期を設定してください。",
+    ],
+    [
+      "23514",
+      "chk_local_bill_council_structure",
+      "提出院を未設定にし、地方議会向けの審議ステータス・提出区分を選択してください。",
+    ],
+    [
+      "23514",
+      "chk_local_bill_decision_metadata",
+      "議決済みの議案には、議決日・議決結果・議決情報源URLを設定してください。",
+    ],
+    [
+      "23503",
+      "fk_local_bill_publication_session",
+      "実際の議案を公開するには、実データの会期を選択してください。",
+    ],
+  ])("制約違反を日本語に変換する: %s %s", (code, constraint, expected) => {
+    const error = {
+      code,
+      message: `violates constraint "${constraint}"`,
+    };
+
+    expect(mapBillDbError(error, "create")).toBe(expected);
+    expect(mapBillDbError(error, "update")).toBe(expected);
+  });
+});

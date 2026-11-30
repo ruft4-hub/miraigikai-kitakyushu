@@ -8,10 +8,10 @@ export function BillDisclaimer() {
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-black">掲載コンテンツについて</h3>
         <p className="text-xs leading-relaxed text-mirai-text-note">
-          現在は開発・検証段階のため、国会のサンプルデータを使用しています。正式運用に向けて、北九州市議会の公開資料を基にした情報掲載を準備しています。
+          本サイトは、北九州市議会の公開資料を基に、議案や審議に関する情報を分かりやすく提供することを目的とした非公式サイトです。
         </p>
         <p className="text-xs leading-relaxed text-mirai-text-note">
-          サンプルの解説やAIの回答には、不正確な情報が含まれる可能性があります。実際の北九州市議会の議案については、市議会の公式資料をご確認ください。
+          掲載する解説や要約は公式見解ではありません。議案の正確な内容や議決結果については、北九州市議会の公式資料をご確認ください。
         </p>
       </div>
 

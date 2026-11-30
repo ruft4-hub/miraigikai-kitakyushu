@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
   findLatestInterviewConfigByBillId,
-  findPublicInterviewConfigByBillId,
+  findPreviewPublicInterviewConfigByBillId,
 } from "../repositories/interview-config-repository";
 
 export type InterviewConfig =
@@ -23,7 +23,7 @@ const _getCachedInterviewConfigAdmin = unstable_cache(
   async (billId: string): Promise<InterviewConfig | null> => {
     // まず公開設定を探す
     const { data: publicData, error: publicError } =
-      await findPublicInterviewConfigByBillId(billId);
+      await findPreviewPublicInterviewConfigByBillId(billId);
 
     if (publicData) {
       return publicData;

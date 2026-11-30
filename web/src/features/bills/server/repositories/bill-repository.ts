@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 
 // ============================================================
 // Bills
@@ -34,6 +35,7 @@ export async function findPublishedBillsWithContents(
     `
     )
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
@@ -65,6 +67,7 @@ export async function findPublishedBillsForSuggest(
     `
     )
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     // 提出日は null と同日の重複があるので、id を第2キーにして順序を固定する。
     // 候補は上位数件で打ち切るため、並びが揺れると出る候補そのものが変わる。
@@ -100,6 +103,7 @@ export async function findPublishedBillById(id: string) {
     .select("*")
     .eq("id", id)
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .single();
 
   if (error) {
@@ -269,6 +273,7 @@ export async function findPublishedBillsByDietSession(
     )
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false });
@@ -308,6 +313,7 @@ export async function findPreviousSessionBills(
     )
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false })
@@ -337,6 +343,7 @@ export async function countPublishedBillsByDietSession(
     })
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel);
 
   // 0件で返すとキャッシュに載って固定されるため、呼び出し側（キャッシュの外）で扱う
@@ -419,6 +426,7 @@ export async function findPublishedBillsByTag(
     )
     .eq("tag_id", tagId)
     .eq("bills.publish_status", "published")
+    .in("bills.is_sample", getVisibleSampleFlags())
     .eq("bills.bill_contents.difficulty_level", difficultyLevel);
 
   if (dietSessionId) {
@@ -467,6 +475,8 @@ export async function findFeaturedBillsWithContents(
     `
     )
     .eq("is_featured", true)
+    .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
@@ -530,6 +540,7 @@ export async function findBillsWithPublicInterview(
     `
     )
     .eq("publish_status", "published")
+    .in("is_sample", getVisibleSampleFlags())
     .eq("bill_contents.difficulty_level", difficultyLevel)
     .eq("interview_configs.status", "public")
     .order("submitted_date", { ascending: false, nullsFirst: false });
@@ -578,6 +589,7 @@ export async function findComingSoonBills(dietSessionId: string | null) {
     `
     )
     .eq("publish_status", "coming_soon")
+    .in("is_sample", getVisibleSampleFlags())
     .order("created_at", { ascending: false });
 
   if (dietSessionId) {
@@ -648,4 +660,34 @@ export async function findBillIdsWithPublicInterview(
   }
 
   return new Set(data.map((row) => row.bill_id));
+}
+
+/**
+ * AIチャット用に公開済みの実議案の概要を取得する。
+ */
+export async function findPublicChatBillSummaries(
+  difficultyLevel: DifficultyLevelEnum
+) {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("bills")
+    .select("id, name, is_featured, bill_contents!inner(summary)")
+    .eq("publish_status", "published")
+    .eq("is_sample", false)
+    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .order("submitted_date", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: true })
+    .limit(30);
+
+  if (error) {
+    throw new Error(`Failed to fetch chat bill summaries: ${error.message}`);
+  }
+
+  return (data ?? []).map((bill) => ({
+    id: bill.id,
+    name: bill.name,
+    summary: bill.bill_contents[0]?.summary ?? "",
+    isFeatured: bill.is_featured,
+  }));
 }

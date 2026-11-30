@@ -27,9 +27,9 @@ const _getCachedInterviewConfig = unstable_cache(
 
     return data;
   },
-  ["interview-config"],
+  ["interview-config", "local-council-v1"],
   {
     revalidate: 600, // 10分（600秒）
-    tags: [CACHE_TAGS.INTERVIEW_CONFIGS],
+    tags: [CACHE_TAGS.INTERVIEW_CONFIGS, CACHE_TAGS.BILLS],
   }
 );

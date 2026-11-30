@@ -8,6 +8,7 @@ import { BillShareButtons } from "../share/bill-share-buttons";
 import { BillContent } from "./bill-content";
 import { BillDecisionInfo } from "./bill-decision-info";
 import { BillDetailHeader } from "./bill-detail-header";
+import { BillOfficialInfo } from "./bill-official-info";
 
 interface BillDetailLayoutProps {
   bill: BillWithContent;
@@ -38,9 +39,13 @@ export async function BillDetailLayout({
           topicCount={0}
         />
         <Container>
-          <p className="mt-4 text-sm text-mirai-text-secondary">
-            現在は開発中のため、掲載議案は国会のサンプルデータです。北九州市議会の実際の議案ではありません。
-          </p>
+          {bill.is_sample && (
+            <p className="mt-4 text-sm text-mirai-text-secondary">
+              この議案は開発用のサンプルデータです。北九州市議会の実際の議案ではありません。
+            </p>
+          )}
+
+          <BillOfficialInfo bill={bill} />
           {/* 議案ステータス進捗 */}
           <div className="my-8">
             <BillStatusProgress

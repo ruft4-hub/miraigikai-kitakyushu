@@ -2,39 +2,40 @@ import { openai } from "@ai-sdk/openai";
 import type { Database } from "@mirai-gikai/supabase";
 import {
   convertToModelMessages,
+  type LanguageModel,
   stepCountIs,
   streamText,
   tool,
-  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { z } from "zod";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
-import type { BillWithContent } from "@/features/bills/shared/types";
-import {
-  SUGGEST_INTERVIEW_TOOL_NAME,
-  SUGGEST_INTERVIEW_TOOL_TYPE,
-} from "@/features/chat/shared/constants";
 import {
   findBillContentByDifficulty,
+  findPublicChatBillSummaries,
   findPublishedBillById,
 } from "@/features/bills/server/repositories/bill-repository";
-import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
-import { pickChatKnowledgeSource } from "@/features/chat/shared/utils/pick-chat-knowledge-source";
-import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
+import type { BillWithContent } from "@/features/bills/shared/types";
 import {
   CHAT_MAX_STEPS,
   hasTextInLastStep,
   selectActiveChatTools,
 } from "@/features/chat/server/utils/chat-step-control";
+import { extractGatewayCost } from "@/features/chat/server/utils/extract-gateway-cost";
+import {
+  SUGGEST_INTERVIEW_TOOL_NAME,
+  SUGGEST_INTERVIEW_TOOL_TYPE,
+} from "@/features/chat/shared/constants";
+import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
+import { pickChatKnowledgeSource } from "@/features/chat/shared/utils/pick-chat-knowledge-source";
 import { findPublicInterviewConfigByBillId } from "@/features/interview-config/server/repositories/interview-config-repository";
+import { AI_MODELS } from "@/lib/ai/models";
 import { env } from "@/lib/env";
 import {
   type CompiledPrompt,
   createPromptProvider,
   type PromptProvider,
 } from "@/lib/prompt";
-import { AI_MODELS } from "@/lib/ai/models";
 import { isWithinDailyCostLimit, recordChatUsage } from "./cost-tracker";
 import {
   checkSystemDailyCostLimit,
@@ -213,16 +214,23 @@ async function buildPrompt(
   let variables: Record<string, string>;
   if (context.pageContext?.type === "home") {
     variables = {
-      billSummary: JSON.stringify(context.pageContext.bills ?? ""),
+      billSummary: JSON.stringify(
+        await findPublicChatBillSummaries(context.difficultyLevel)
+      ),
     };
   } else {
     const billId = context.billContext?.id;
-    const [serverBill, serverContent] = billId
-      ? await Promise.all([
-          findPublishedBillById(billId),
-          findBillContentByDifficulty(billId, context.difficultyLevel),
-        ])
-      : [null, null];
+    const publishedBill = billId ? await findPublishedBillById(billId) : null;
+
+    const serverBill =
+      publishedBill && !publishedBill.is_sample ? publishedBill : null;
+
+    const serverContent = serverBill
+      ? await findBillContentByDifficulty(
+          serverBill.id,
+          context.difficultyLevel
+        )
+      : null;
     variables = {
       billName: serverBill?.name ?? "",
       billTitle: serverContent?.title ?? "",
@@ -340,6 +348,12 @@ async function determineShouldSuggestInterview(
   }
 
   // サーバー側でインタビュー設定の存在を検証（クライアント側のメタデータを信頼しない）
+  const bill = await findPublishedBillById(context.billContext.id);
+
+  if (!bill || bill.is_sample) {
+    return false;
+  }
+
   const { data: interviewConfig } = await findPublicInterviewConfigByBillId(
     context.billContext.id
   );

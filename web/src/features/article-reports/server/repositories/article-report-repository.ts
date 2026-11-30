@@ -10,6 +10,7 @@ export async function findBillForArticleReport(billId: string) {
     .from("bills")
     .select("id, name, publish_status, article_kind, is_review_completed")
     .eq("id", billId)
+    .eq("is_sample", false)
     .maybeSingle();
 
   if (error) {

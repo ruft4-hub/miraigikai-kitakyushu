@@ -116,6 +116,7 @@ export async function findOpenDataPublishedBills(params: {
     .from("bills")
     .select(openDataBillSelect("title, summary"))
     .eq("publish_status", "published")
+    .eq("is_sample", false)
     .eq("bill_contents.difficulty_level", params.difficulty);
 
   if (params.cursor) {
@@ -152,6 +153,7 @@ export async function findOpenDataPublishedBillById(params: {
     .select(openDataBillSelect("title, summary, content"))
     .eq("id", params.billId)
     .eq("publish_status", "published")
+    .eq("is_sample", false)
     .eq("bill_contents.difficulty_level", params.difficulty)
     .maybeSingle();
 
@@ -210,6 +212,7 @@ export async function findOpenDataOpenInterviewConfigs(params: {
     .eq("status", "public")
     .is("deleted_at", null)
     .eq("bills.publish_status", "published")
+    .eq("bills.is_sample", false)
     .eq("bills.bill_contents.difficulty_level", params.difficulty)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false });

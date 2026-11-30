@@ -12,6 +12,7 @@ export function prepareBillForDuplication(originalBill: Bill): BillInsert {
     status_order: ____,
     slug: _____,
     publish_status_order: ______,
+    required_session_is_sample: _______,
     ...billWithoutId
   } = originalBill;
 

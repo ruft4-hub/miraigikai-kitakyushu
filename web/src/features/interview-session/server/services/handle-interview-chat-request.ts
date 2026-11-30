@@ -17,7 +17,6 @@ import {
 } from "@/features/chat/server/services/cost-tracker";
 import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
-import { resolveInterviewChatLoaders } from "@/features/interview-session/shared/utils/resolve-interview-chat-loaders";
 import type { InterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewConfigAdmin } from "@/features/interview-config/server/loaders/get-interview-config-admin";
 import { getInterviewQuestions } from "@/features/interview-config/server/loaders/get-interview-questions";
@@ -33,6 +32,7 @@ import type {
   InterviewMessage,
   InterviewSession,
 } from "@/features/interview-session/shared/types";
+import { resolveInterviewChatLoaders } from "@/features/interview-session/shared/utils/resolve-interview-chat-loaders";
 import { DEFAULT_INTERVIEW_CHAT_MODEL } from "@/lib/ai/models";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
@@ -47,6 +47,7 @@ import { collectAskedQuestionIds } from "../utils/interview-logic";
 import { bulkModeLogic } from "../utils/interview-logic/bulk-mode";
 import { loopModeLogic } from "../utils/interview-logic/loop-mode";
 import { targetedModeLogic } from "../utils/interview-logic/targeted-mode";
+import { requireInterviewAccess } from "../utils/require-interview-access";
 import { saveInterviewMessage } from "./save-interview-message";
 
 // モードロジックのマップ
@@ -120,9 +121,26 @@ export async function handleInterviewChatRequest({
     throw new ChatError(ChatErrorCode.DAILY_COST_LIMIT_REACHED);
   }
 
+  // 有効な管理者プレビュー以外は公開済みの実議案に限定する。
+  const isPreview = loaders.getBill === getBillByIdAdmin;
+
+  if (
+    !bill ||
+    (!isPreview && (bill.is_sample || bill.publish_status !== "published"))
+  ) {
+    throw new Error("Bill not found");
+  }
+
   if (!interviewConfig) {
     throw new Error("Interview config not found");
   }
+
+  // 既存セッションでも最新の公開状態をDBで確認する。
+  await requireInterviewAccess({
+    billId,
+    interviewConfigId: interviewConfig.id,
+    previewToken,
+  });
 
   // 最新のメッセージを取得
   const lastMessage = messages[messages.length - 1];
@@ -134,7 +152,11 @@ export async function handleInterviewChatRequest({
     const getMessagesFn = deps?.getMessages ?? getInterviewMessages;
     const session =
       (await getSessionFn(interviewConfig.id)) ??
-      (await createInterviewSession({ interviewConfigId: interviewConfig.id }));
+      (await createInterviewSession({
+        interviewConfigId: interviewConfig.id,
+        billId,
+        previewToken,
+      }));
 
     // ユーザーメッセージを保存（保存後に取得することで dbMessages に最新を含める）
     if (lastMessage?.role === "user" && lastMessage.content.trim()) {

@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { BillWithContent } from "../../shared/types";
 import { findBillsWithPublicInterview } from "../repositories/bill-repository";
 
@@ -55,7 +56,11 @@ const _getCachedInterviewOpenBills = unstable_cache(
       // ここで返す bill_content の content は参照しないこと。
     }) as BillWithContent[];
   },
-  ["interview-open-bills-list"],
+  [
+    "get-interview-open-bills",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 600, // 10分（600秒）
     tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],

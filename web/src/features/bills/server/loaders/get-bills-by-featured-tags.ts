@@ -3,6 +3,7 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { BillsByTag } from "../../shared/types";
 import {
   findBillIdsWithPublicInterview,
@@ -124,7 +125,11 @@ const _getCachedBillsByFeaturedTags = unstable_cache(
       })),
     }));
   },
-  ["featured-bills-list"],
+  [
+    "get-bills-by-featured-tags",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 600, // 10分（600秒）
     tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],

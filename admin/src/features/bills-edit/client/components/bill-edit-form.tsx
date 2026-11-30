@@ -30,11 +30,6 @@ export function BillEditForm({
 }: BillEditFormProps) {
   const { isSubmitting, error, handleSubmit, handleCancel } = useBillForm();
 
-  // If bill has no diet_session_id, default to the latest session (first in the list)
-  const defaultDietSessionId =
-    bill.diet_session_id ??
-    (dietSessions.length > 0 ? dietSessions[0].id : null);
-
   const form = useForm<BillUpdateInput>({
     resolver: zodResolver(billUpdateSchema),
     defaultValues: {
@@ -43,6 +38,11 @@ export function BillEditForm({
       originating_house: bill.originating_house,
       proposal_type: bill.proposal_type,
       status_note: bill.status_note,
+      bill_number: bill.bill_number,
+      proposer: bill.proposer,
+      source_url: bill.source_url,
+      result_source_url: bill.result_source_url,
+      is_sample: bill.is_sample,
       decision_result: bill.decision_result,
       decision_date: bill.decision_date,
       submitted_date: bill.submitted_date
@@ -57,7 +57,7 @@ export function BillEditForm({
       is_featured: bill.is_featured,
       is_review_completed: bill.is_review_completed,
       article_kind: bill.article_kind,
-      diet_session_id: defaultDietSessionId,
+      diet_session_id: bill.diet_session_id,
       knowledge_source: bill.knowledge_source ?? "",
       use_knowledge_source_in_chat: bill.use_knowledge_source_in_chat,
     },

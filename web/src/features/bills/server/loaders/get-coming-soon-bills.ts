@@ -3,6 +3,7 @@ import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/ge
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { getActiveDietSession } from "@/features/diet-sessions/server/loaders/get-active-diet-session";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 import type { ComingSoonBill } from "../../shared/types";
 import { findComingSoonBills } from "../repositories/bill-repository";
 
@@ -54,7 +55,11 @@ const _getCachedComingSoonBills = unstable_cache(
       };
     });
   },
-  ["coming-soon-bills-list"],
+  [
+    "get-coming-soon-bills",
+    "local-council-v1",
+    getVisibleSampleFlags().join(","),
+  ],
   {
     revalidate: 600, // 10分（600秒）
     tags: [CACHE_TAGS.BILLS],

@@ -14,13 +14,15 @@ export async function countPublicReportsByBillId(
   const supabase = createAdminClient();
   const { count, error } = await supabase
     .from("interview_report")
-    .select("id, interview_sessions!inner(interview_configs!inner(bill_id))", {
+    .select("id, interview_sessions!inner(interview_configs!inner(bill_id, bills!inner(id)))", {
       count: "exact",
       head: true,
     })
     .eq("is_public_by_admin", true)
     .eq("is_public_by_user", true)
-    .eq("interview_sessions.interview_configs.bill_id", billId);
+    .eq("interview_sessions.interview_configs.bill_id", billId)
+    .eq("interview_sessions.interview_configs.bills.publish_status", "published")
+    .eq("interview_sessions.interview_configs.bills.is_sample", false);
 
   if (error) {
     throw new Error(`Failed to count public interview reports: ${error.message}`);

@@ -1,6 +1,10 @@
 import "server-only";
 import type { Database } from "@mirai-gikai/supabase";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import {
+  BillPublicationValidationError,
+  getBillConstraintErrorMessage,
+} from "@/features/bills-edit/shared/utils/map-bill-db-error";
 import type {
   BillInsert,
   BillPublishStatus,
@@ -25,7 +29,7 @@ export async function findBillsWithDietSessions(sortConfig?: BillSortConfig) {
 
   const { data, error } = await supabase
     .from("bills")
-    .select("*, diet_sessions(name)")
+    .select("*, diet_sessions!bills_diet_session_id_fkey(name)")
     .order(field, orderOptions);
 
   if (error) {
@@ -82,6 +86,10 @@ export async function updateBillPublishStatus(
     .eq("id", billId);
 
   if (error) {
+    const message = getBillConstraintErrorMessage(error);
+    if (message) {
+      throw new BillPublicationValidationError(message);
+    }
     throw new Error(`Failed to update bill publish status: ${error.message}`);
   }
 }
