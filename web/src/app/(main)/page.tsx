@@ -28,7 +28,7 @@ import { getJapanTime } from "@/lib/utils/date";
 const FEATURED_ANCHOR = "featured";
 
 // 正式な市議会データの登録・検証後に有効化する。
-const ENABLE_COUNCIL_SESSION_DISPLAY = false;
+const ENABLE_COUNCIL_SESSION_DISPLAY = true;
 
 export default async function Home() {
   const japanTime = getJapanTime();
