@@ -21,7 +21,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
           過去の会期一覧
         </h3>
         <p className="text-xs font-medium text-mirai-text">
-          会期ごとの提出議案をまとめて見られます
+          会期ごとの掲載議案をまとめて見られます
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-bold leading-normal">
-                  {session.start_date.slice(0, 4)}年 {session.name}
+                  {session.name}
                 </span>
                 {session.session_type && (
                   <span className="text-xs font-medium text-mirai-text-muted">
@@ -51,7 +51,7 @@ export function PastSessionList({ sessions }: PastSessionListProps) {
                 </span>
               </div>
               <span className="shrink-0 text-[13px] font-bold text-mirai-text-secondary">
-                {billCount}件
+                掲載{billCount}件
               </span>
               <ChevronRight className="h-[18px] w-[18px] shrink-0 text-gray-600" />
             </Link>

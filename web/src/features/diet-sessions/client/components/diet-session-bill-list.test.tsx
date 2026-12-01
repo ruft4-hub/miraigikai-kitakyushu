@@ -84,7 +84,7 @@ describe("DietSessionBillList", () => {
     );
     expect(screen.queryByText(/会期区分：/)).not.toBeInTheDocument();
     expect(
-      screen.getByText("この会期の議案はまだありません")
+      screen.getByText("この会期の掲載議案はまだありません")
     ).toBeInTheDocument();
   });
 });

@@ -1,12 +1,11 @@
 import { ChevronRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
-import { routes } from "@/lib/routes";
-import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
 import { getBillsByDietSession } from "@/features/bills/server/loaders/get-bills-by-diet-session";
 import { DietSessionBillList } from "@/features/diet-sessions/client/components/diet-session-bill-list";
+import { getDietSessionBySlug } from "@/features/diet-sessions/server/loaders/get-diet-session-by-slug";
+import { routes } from "@/lib/routes";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -22,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
 
   return {
     title: `${session.name}の議案一覧 | みらい議会＠北九州市`,
-    description: `${session.name}（${session.start_date}〜${session.end_date}）に提出された議案の一覧です。`,
+    description: `${session.name}（${session.start_date}〜${session.end_date}）の掲載議案一覧です。`,
   };
 }
 
@@ -38,19 +37,6 @@ export default async function DietSessionBillsPage({ params }: Props) {
 
   return (
     <div className="bg-mirai-surface-muted">
-      {/* ヒーロー画像 */}
-      <div className="relative w-full h-[285px]">
-        <Image
-          src="/img/archive-hero-7f3d06.png"
-          alt={`${session.name}の議案一覧`}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-          quality={85}
-        />
-      </div>
-
       <Container className="py-8">
         <DietSessionBillList session={session} bills={bills} />
       </Container>

@@ -89,6 +89,9 @@ export async function createTestDietSession(
     end_date: string;
     slug: string | null;
     is_active: boolean;
+    is_sample: boolean;
+    session_type: "regular" | "extraordinary";
+    source_url: string;
   }> = {}
 ) {
   const defaults = {

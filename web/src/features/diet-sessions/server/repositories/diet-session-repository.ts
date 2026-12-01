@@ -134,7 +134,8 @@ export async function findLatestClosedDietSession(
  * トップページの「過去の会期一覧」用。一覧からリンクするため slug のない会期は除く。
  */
 export async function findDietSessionsBefore(
-  beforeStartDate: string
+  beforeDate: string,
+  dateColumn: "start_date" | "end_date" = "start_date"
 ): Promise<SluggedDietSession[]> {
   const supabase = createAdminClient();
 
@@ -142,7 +143,7 @@ export async function findDietSessionsBefore(
     .from("diet_sessions")
     .select("*")
     .in("is_sample", getVisibleSampleFlags())
-    .lt("start_date", beforeStartDate)
+    .lt(dateColumn, beforeDate)
     .not("slug", "is", null)
     .order("start_date", { ascending: false });
 

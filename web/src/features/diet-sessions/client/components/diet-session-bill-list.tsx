@@ -48,14 +48,14 @@ export function DietSessionBillList({ session, bills }: Props) {
           />
         </h1>
         <p className="text-sm font-bold text-primary-accent">
-          会期ごとの提出議案
+          会期ごとの掲載議案
         </p>
       </div>
 
       {/* セクションヘッダー */}
       <div className="flex flex-col gap-0.5">
         <h2 className="text-[22px] font-bold text-black leading-[1.48] flex items-center gap-4">
-          {startDate.getFullYear()}年 {session.name}の提出議案
+          {session.name}の掲載議案
           <span>{bills.length}件</span>
         </h2>
         <p className="text-xs font-medium text-mirai-text">
@@ -76,7 +76,7 @@ export function DietSessionBillList({ session, bills }: Props) {
       {/* フィルター付き議案リスト */}
       {bills.length === 0 ? (
         <p className="text-center py-12 text-muted-foreground">
-          この会期の議案はまだありません
+          この会期の掲載議案はまだありません
         </p>
       ) : (
         <BillListWithStatusFilter bills={bills} />

@@ -1,21 +1,22 @@
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
+import { getJapanTime } from "@/lib/utils/date";
 import type { DietSession } from "../../shared/types";
 import { findPreviousDietSession } from "../repositories/diet-session-repository";
 import { getActiveDietSession } from "./get-active-diet-session";
+import { getLatestClosedDietSession } from "./get-latest-closed-diet-session";
 
 /**
- * 前回の国会会期を取得
- * アクティブなセッションより古いセッションを返す
- * アクティブなセッションがない場合、または古いセッションがない場合はnullを返す
+ * 前回の市議会会期を取得する。
+ * アクティブな会期がない場合は直近の閉会済み会期を返す。
  */
 export async function getPreviousDietSession(): Promise<DietSession | null> {
   const activeSession = await getActiveDietSession();
 
-  // アクティブなセッションがない場合はnullを返す
+  // 閉会中も直近の閉会済み会期を取得する。
   if (!activeSession) {
-    return null;
+    return getLatestClosedDietSession(getJapanTime());
   }
 
   return _getCachedPreviousDietSession(activeSession.start_date);
