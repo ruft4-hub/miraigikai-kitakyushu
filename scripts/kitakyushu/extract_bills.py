@@ -81,10 +81,81 @@ def extract_bills(text):
     return records
 
 
+
+def attach_supplementary_budget(records, text):
+    text = unicodedata.normalize("NFKC", text)
+
+    expected = {
+        124: (1, 4),
+        125: (10, 14),
+        126: (13, 17),
+        127: (16, 20),
+        128: (20, 24),
+        129: (23, 27),
+        130: (26, 30),
+        131: (30, 34),
+    }
+
+    missing = {
+        r["number"] for r in records
+        if r["pdf_page"] is None
+    }
+
+    if missing != set(expected):
+        raise ValueError("別冊対象議案の不一致")
+
+    found = {}
+
+    for index, page in enumerate(text.split("\f"), start=1):
+        lines = [
+            line.strip() for line in page.splitlines()
+            if line.strip()
+        ]
+
+        for line in lines:
+            match = re.fullmatch(
+                r"議案第\s*(\d+)\s*号", line
+            )
+
+            if not match:
+                continue
+
+            number = int(match.group(1))
+
+            if number not in expected or number in found:
+                raise ValueError(
+                    f"補正予算議案番号の異常: {number}"
+                )
+
+            paper_page, pdf_page = expected[number]
+
+            if index != pdf_page or lines[-1] != str(paper_page):
+                raise ValueError(
+                    f"補正予算ページの不一致: {number}"
+                )
+
+            found[number] = (paper_page, index)
+
+    if found != expected:
+        raise ValueError("補正予算議案の検出結果が不一致")
+
+    for record in records:
+        number = record["number"]
+
+        if number in found:
+            record["paper_page"], record["pdf_page"] = found[number]
+            record["source_document"] = "supplementary-budget"
+        else:
+            record["source_document"] = "bills"
+
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--supplementary-budget", type=Path)
     args = parser.parse_args()
 
     records = extract_bills(
@@ -107,6 +178,17 @@ def main():
         if record["paper_page"] is not None:
             if record["pdf_page"] != record["paper_page"] + 4:
                 raise ValueError("ページ番号の不一致")
+
+    if args.supplementary_budget:
+        records = attach_supplementary_budget(
+            records,
+            args.supplementary_budget.read_text(encoding="utf-8"),
+        )
+
+        count = sum(r["pdf_page"] is not None for r in records)
+
+        if count != 52:
+            raise ValueError("補正予算統合後の本文件数の不一致")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
 

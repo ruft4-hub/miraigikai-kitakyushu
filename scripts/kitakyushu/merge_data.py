@@ -9,7 +9,18 @@ SESSION_SLUG = "2026-09-regular"
 SOURCE_URL = "https://www.city.kitakyushu.lg.jp/files/001227673.pdf"
 
 
+SUPPLEMENTARY_BUDGET_URL = "https://www.city.kitakyushu.lg.jp/files/001227681.pdf"
+
+
 def merge_data(bills, results):
+    supplementary_numbers = {
+        b["number"] for b in bills
+        if b.get("source_document") == "supplementary-budget"
+    }
+
+    if supplementary_numbers and supplementary_numbers != set(range(124, 132)):
+        raise ValueError("補正予算対象議案の不一致")
+
     bill_map = {
         ("長提出議案", b["number"]): b
         for b in bills
@@ -36,15 +47,32 @@ def merge_data(bills, results):
         bill = bill_map.get(key)
 
         if bill:
+            document = bill.get("source_document", "bills")
+
+            if document not in {"bills", "supplementary-budget"}:
+                raise ValueError(f"不明な資料区分: {document}")
+
+            if document == "supplementary-budget" and not bill["pdf_page"]:
+                raise ValueError(f"補正予算ページの欠落: {key}")
+
             a = re.sub(r"について$", "", bill["title"])
             b = re.sub(r"\(第\d+号\)$", "", result["title"])
 
             if bill["title"] != result["title"]:
-                if bill["pdf_page"] is not None or a != b:
+                if a != b or (
+                    bill["pdf_page"] is not None
+                    and document != "supplementary-budget"
+                ):
                     raise ValueError(f"件名の不一致: {key}")
 
             page = bill["pdf_page"]
-            source_url = f"{SOURCE_URL}#page={page}" if page else SOURCE_URL
+            source_base = (
+                SUPPLEMENTARY_BUDGET_URL
+                if document == "supplementary-budget"
+                else SOURCE_URL
+            )
+
+            source_url = f"{source_base}#page={page}" if page else source_base
             source_kind = "body" if page else "table_of_contents"
 
         else:
@@ -83,11 +111,18 @@ def main():
 
     counts = Counter(r["source_kind"] for r in merged)
 
-    expected = {
-        "body": 44,
-        "table_of_contents": 8,
+    supplementary_count = sum(
+        b.get("source_document") == "supplementary-budget"
+        for b in bills
+    )
+
+    expected = Counter({
+        "body": 44 + supplementary_count,
+        "table_of_contents": 8 - supplementary_count,
         "results_only": 17,
-    }
+    })
+
+    expected = +expected
 
     if len(merged) != 69 or counts != expected:
         raise ValueError("統合件数の不一致")
