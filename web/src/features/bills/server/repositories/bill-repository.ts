@@ -691,3 +691,31 @@ export async function findPublicChatBillSummaries(
     isFeatured: bill.is_featured,
   }));
 }
+
+
+// ============================================================
+// Local Council Bill Metadata
+// ============================================================
+
+/**
+ * 地方議会の補足情報を取得する。
+ * 公開条件またはプレビュー認証の確認後に使用する。
+ */
+export async function findLocalBillMetadataByBillId(
+  billId: string
+) {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("local_bill_metadata")
+    .select("source_kind, vote_symbols")
+    .eq("bill_id", billId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to fetch local bill metadata");
+    return null;
+  }
+
+  return data;
+}

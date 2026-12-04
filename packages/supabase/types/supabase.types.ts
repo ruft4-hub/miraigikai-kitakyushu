@@ -391,6 +391,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"local_bill_metadata": {
+                  Row: {
+                    "bill_id": string,"bill_title": string | null,"created_at": string,"result_title": string,"source_kind": string,"source_number": number,"source_section": string,"vote_symbols": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bill_id": string,"bill_title"?: string | null,"created_at"?: string,"result_title": string,"source_kind": string,"source_number": number,"source_section": string,"vote_symbols": NonNullable<Json>
+                  }
+                  Update: {
+                    "bill_id"?: string,"bill_title"?: string | null,"created_at"?: string,"result_title"?: string,"source_kind"?: string,"source_number"?: number,"source_section"?: string,"vote_symbols"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "local_bill_metadata_bill_id_fkey"
+      columns: ["bill_id"]
+isOneToOne: true
+      referencedRelation: "bills"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mirai_stances": {
                   Row: {
                     "bill_id": string,"comment": string | null,"created_at": string,"id": string,"is_published": boolean,"publish_at": string | null,"publish_review_date": string | null,"published_at": string | null,"reason_points": (string)[],"reason_summary": string | null,"supplements": NonNullable<Json>,"type": Database["public"]['Enums']["stance_type_enum"],"updated_at": string

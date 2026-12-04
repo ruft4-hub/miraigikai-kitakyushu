@@ -10,5 +10,15 @@ export async function getBillContentWithDifficulty(
   billId: string,
   difficultyLevel: DifficultyLevelEnum
 ) {
-  return findBillContentByDifficulty(billId, difficultyLevel);
+  const content = await findBillContentByDifficulty(
+    billId,
+    difficultyLevel
+  );
+
+  if (content || difficultyLevel !== "hard") {
+    return content;
+  }
+
+  // 詳細版が未作成の場合は通常版を取得する
+  return findBillContentByDifficulty(billId, "normal");
 }

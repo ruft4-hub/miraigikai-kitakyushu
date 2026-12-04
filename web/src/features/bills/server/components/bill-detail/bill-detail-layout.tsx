@@ -9,15 +9,18 @@ import { BillContent } from "./bill-content";
 import { BillDecisionInfo } from "./bill-decision-info";
 import { BillDetailHeader } from "./bill-detail-header";
 import { BillOfficialInfo } from "./bill-official-info";
+import { LocalCouncilVotes } from "./local-council-votes";
 
 interface BillDetailLayoutProps {
   bill: BillWithContent;
   currentDifficulty: DifficultyLevelEnum;
+  localVoteSymbols?: unknown;
 }
 
 export async function BillDetailLayout({
   bill,
   currentDifficulty,
+  localVoteSymbols,
 }: BillDetailLayoutProps) {
   return (
     <div className="container mx-auto pb-8 max-w-4xl">
@@ -59,6 +62,13 @@ export async function BillDetailLayout({
               />
             )}
           </div>
+
+          {!bill.is_sample && localVoteSymbols != null && (
+            <LocalCouncilVotes
+              voteSymbols={localVoteSymbols}
+              resultSourceUrl={bill.result_source_url}
+            />
+          )}
 
           <BillContent bill={bill} />
         </Container>

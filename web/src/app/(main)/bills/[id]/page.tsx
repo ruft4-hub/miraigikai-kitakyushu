@@ -1,3 +1,4 @@
+import { findLocalBillMetadataByBillId } from "@/features/bills/server/repositories/bill-repository";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
@@ -68,9 +69,17 @@ export default async function BillDetailPage({ params }: BillDetailPageProps) {
     notFound();
   }
 
+  // 公開条件を満たした実議案のみ補足情報を取得する
+  const localMetadata =
+    billWithContent.publish_status === "published" &&
+    !billWithContent.is_sample
+      ? await findLocalBillMetadataByBillId(billWithContent.id)
+      : null;
+
   return (
     <BillDetailLayout
       bill={billWithContent}
+      localVoteSymbols={localMetadata?.vote_symbols}
       currentDifficulty={currentDifficulty}
     />
   );

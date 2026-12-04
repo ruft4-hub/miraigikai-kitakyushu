@@ -40,6 +40,12 @@ export function BillDetailClient({
   return (
     <>
       <TextSelectionWrapper onOpenChat={handleOpenChat}>
+        {currentDifficulty === "hard" &&
+          bill.bill_content?.difficulty_level === "normal" && (
+            <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+              詳細版は現在準備中です。通常版の情報を表示しています。
+            </p>
+          )}
         {children}
       </TextSelectionWrapper>
 

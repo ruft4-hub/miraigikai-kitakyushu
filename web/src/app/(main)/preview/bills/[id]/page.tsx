@@ -1,3 +1,4 @@
+import { findLocalBillMetadataByBillId } from "@/features/bills/server/repositories/bill-repository";
 import { AlertTriangle } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
@@ -61,10 +62,19 @@ export default async function PreviewBillPage({
     notFound();
   }
 
+  // プレビュートークンの検証成功後に補足情報を取得する
+  const localMetadata = !bill.is_sample
+    ? await findLocalBillMetadataByBillId(bill.id)
+    : null;
+
   return (
     <>
       <PreviewBanner />
-      <BillDetailLayout bill={bill} currentDifficulty={difficulty} />
+      <BillDetailLayout
+        bill={bill}
+        currentDifficulty={difficulty}
+        localVoteSymbols={localMetadata?.vote_symbols}
+      />
     </>
   );
 }
