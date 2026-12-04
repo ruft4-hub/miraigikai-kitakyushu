@@ -12,7 +12,49 @@ SOURCE_URL = "https://www.city.kitakyushu.lg.jp/files/001227673.pdf"
 SUPPLEMENTARY_BUDGET_URL = "https://www.city.kitakyushu.lg.jp/files/001227681.pdf"
 
 
-def merge_data(bills, results):
+def get_additional_sources():
+    city = "https://www.city.kitakyushu.lg.jp"
+    minutes = city + "/files/001240664.pdf"
+    mapping = {}
+
+    mapping[("議員提出議案", 22)] = (
+        "html_body",
+        city + "/sigikai/g0401200.html#SUB1"
+    )
+
+    for number in range(23, 31):
+        mapping[("議員提出議案", number)] = (
+            "html_body",
+            city + f"/sigikai/g0401201.html#SUB{number - 22}"
+        )
+
+    for number in range(32, 35):
+        mapping[("議員提出議案", number)] = (
+            "html_body",
+            city + f"/sigikai/g0401202.html#SUB{number - 31}"
+        )
+
+    for number in [132, 133]:
+        mapping[("長提出議案", number)] = (
+            "minutes_explanation",
+            minutes + "#page=12"
+        )
+
+    for number in [31, 35]:
+        mapping[("議員提出議案", number)] = (
+            "minutes_explanation",
+            minutes + "#page=16"
+        )
+
+    mapping[("陳情", 102)] = (
+        "minutes_result",
+        minutes + "#page=36"
+    )
+
+    return mapping
+
+
+def merge_data(bills, results, include_additional_sources=False):
     supplementary_numbers = {
         b["number"] for b in bills
         if b.get("source_document") == "supplementary-budget"
@@ -39,6 +81,17 @@ def merge_data(bills, results):
 
     if not bill_map.keys() <= result_keys:
         raise ValueError("対応する議決結果がありません")
+
+    additional_sources = (
+        get_additional_sources()
+        if include_additional_sources else {}
+    )
+
+    if include_additional_sources:
+        missing_keys = result_keys - bill_map.keys()
+
+        if missing_keys != additional_sources.keys():
+            raise ValueError("追加資料対象の不一致")
 
     merged = []
 
@@ -75,6 +128,8 @@ def merge_data(bills, results):
             source_url = f"{source_base}#page={page}" if page else source_base
             source_kind = "body" if page else "table_of_contents"
 
+        elif key in additional_sources:
+            source_kind, source_url = additional_sources[key]
         else:
             source_url = None
             source_kind = "results_only"
@@ -102,12 +157,22 @@ def main():
     parser.add_argument("bills", type=Path)
     parser.add_argument("results", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--include-additional-sources",
+        action="store_true",
+        help="令和8年9月定例会の追加資料17件を統合する"
+    )
+
     args = parser.parse_args()
 
     bills = json.loads(args.bills.read_text(encoding="utf-8"))
     results = json.loads(args.results.read_text(encoding="utf-8"))
 
-    merged = merge_data(bills, results)
+    merged = merge_data(
+        bills,
+        results,
+        include_additional_sources=args.include_additional_sources
+    )
 
     counts = Counter(r["source_kind"] for r in merged)
 
@@ -121,6 +186,14 @@ def main():
         "table_of_contents": 8 - supplementary_count,
         "results_only": 17,
     })
+
+    if args.include_additional_sources:
+        del expected["results_only"]
+        expected.update({
+            "html_body": 12,
+            "minutes_explanation": 4,
+            "minutes_result": 1,
+        })
 
     expected = +expected
 
