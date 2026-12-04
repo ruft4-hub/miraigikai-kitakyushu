@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 import { NextResponse } from "next/server";
 import { completeInterviewSession } from "@/features/interview-session/server/services/complete-interview-session";
 import { verifySessionOwnership } from "@/features/interview-session/server/utils/verify-session-ownership";
@@ -7,6 +8,14 @@ import {
 } from "@/features/interview-session/shared/utils/optional-boolean";
 
 export async function POST(req: Request) {
+
+  if (!PAID_AI_ENABLED) {
+    return Response.json(
+      { error: "AI機能は現在無効です。" },
+      { status: 503 }
+    );
+  }
+
   const { sessionId, isPublic, isDataReuseConsented } = await req.json();
   const isPublicByUser = parseOptionalBoolean(isPublic);
   const dataReuseConsented = parseOptionalBoolean(isDataReuseConsented);

@@ -58,7 +58,13 @@ function requireEnv(name: string): void {
   }
 }
 
+const PAID_AI_ENABLED: boolean = false;
+
 async function main(): Promise<void> {
+  if (!PAID_AI_ENABLED) {
+    throw new Error("Paid AI worker is disabled.");
+  }
+
   const args = parseArgs(process.argv.slice(2));
   const mode = args.mode as Mode | undefined;
 

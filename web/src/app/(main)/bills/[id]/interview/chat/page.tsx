@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ interface InterviewChatPageProps {
 export default async function InterviewChatPage({
   params,
 }: InterviewChatPageProps) {
+  if (!PAID_AI_ENABLED) notFound();
+
   const { id: billId } = await params;
 
   // 法案とインタビュー設定を取得

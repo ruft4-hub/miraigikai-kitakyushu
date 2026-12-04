@@ -1,4 +1,5 @@
 import "server-only";
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 
 import { GoogleAuth } from "google-auth-library";
 import { env } from "@/lib/env";
@@ -17,6 +18,10 @@ import { env } from "@/lib/env";
 export async function executeTopicAnalysisJob(
   args: string[]
 ): Promise<{ executionName: string }> {
+  if (!PAID_AI_ENABLED) {
+    throw new Error("AI Cloud Run Job is disabled.");
+  }
+
   const { projectId, region, topicAnalysisJob, serviceAccountKey } = env.gcp;
   if (!projectId || !region || !topicAnalysisJob || !serviceAccountKey) {
     throw new Error(

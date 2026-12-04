@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
 import { after } from "next/server";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { createVersion } from "@/features/topic-analysis/server/repositories/topic-analysis-repository";
@@ -6,6 +7,11 @@ import { executeAnalysisPipeline } from "@/features/topic-analysis/server/servic
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
+
+  if (!PAID_AI_ENABLED) {
+    return paidAiDisabledResponse();
+  }
+
   try {
     await requireAdmin();
   } catch {

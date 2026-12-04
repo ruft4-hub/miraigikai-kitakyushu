@@ -1,5 +1,7 @@
 "use server";
 
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
+
 import { cookies } from "next/headers";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { env } from "@/lib/env";
@@ -57,6 +59,14 @@ export async function fetchModerationTargetIds(
 export async function runModerationChunkAction(
   reportIds: string[]
 ): Promise<ModerationChunkResult> {
+
+  if (!PAID_AI_ENABLED) {
+    return {
+      success: false,
+      error: "AI機能は現在無効です。"
+    };
+  }
+
   try {
     await requireAdmin();
     const baseUrl = env.adminUrl;

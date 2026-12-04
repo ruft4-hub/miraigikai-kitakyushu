@@ -3,15 +3,7 @@ name: Deploy Topic Analysis Worker
 # worker / topic-analysis-core / その依存パッケージが変わったときだけ
 # イメージをビルドして Artifact Registry に push し、Cloud Run Job を更新する。
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - "worker/**"
-      - "packages/topic-analysis-core/**"
-      - "packages/shared/**"
-      - "packages/supabase/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/deploy_worker.yml"
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:

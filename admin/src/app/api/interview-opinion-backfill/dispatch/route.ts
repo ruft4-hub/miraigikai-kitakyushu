@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
 import { resolveBackfillParams } from "@mirai-gikai/topic-analysis-core/backfill-params";
 import {
   countPendingReextraction,
@@ -20,6 +21,11 @@ const json = (body: unknown, status = 200) =>
  * 対象レポートがあれば Cloud Run Job（backfill モード）を起動する。
  */
 export async function POST(request: Request) {
+
+  if (!PAID_AI_ENABLED) {
+    return paidAiDisabledResponse();
+  }
+
   try {
     await requireAdmin();
   } catch {

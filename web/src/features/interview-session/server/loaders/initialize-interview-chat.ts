@@ -1,4 +1,5 @@
 import "server-only";
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 
 import type { LanguageModel } from "ai";
 import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
@@ -32,6 +33,11 @@ export async function initializeInterviewChat(
   interviewConfigId: string,
   deps?: InitializeInterviewChatDeps
 ): Promise<InitializeInterviewChatResult> {
+
+  if (!PAID_AI_ENABLED) {
+    throw new Error("AI機能は現在無効です。");
+  }
+
   // 認証
   const getUser = deps?.getUser ?? getChatSupabaseUser;
   const {

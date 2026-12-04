@@ -5,7 +5,7 @@ import type { BillsListSearchParams } from "@/features/bills/shared/utils/parse-
 export const metadata: Metadata = {
   title: "議案を検索する | みらい議会＠北九州市",
   description:
-    "北九州市議会に提出された議案を、審議状況やカテゴリから探せます。気になる議案についてはAIインタビューで意見を伝えられます。",
+    "北九州市議会に提出された議案を、審議状況やカテゴリから探せます。",
 };
 
 type Props = {

@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 import { simulateReadableStream, type UIMessage } from "ai";
 import { getChatSupabaseUser } from "@/features/chat/server/utils/supabase-server";
 import {
@@ -49,6 +50,14 @@ async function _mockResponse(_req: Request) {
 }
 
 export async function POST(req: Request) {
+
+  if (!PAID_AI_ENABLED) {
+    return Response.json(
+      { error: "AI機能は現在無効です。" },
+      { status: 503 }
+    );
+  }
+
   // Vercel node環境でinstrumentationが自動で起動しない問題対応
   // 明示的にtelemetryを初期化
   await registerNodeTelemetry();

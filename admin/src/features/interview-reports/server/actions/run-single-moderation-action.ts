@@ -1,5 +1,7 @@
 "use server";
 
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
+
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { runSingleModerationScoring } from "../services/batch-moderation-scoring";
@@ -15,6 +17,14 @@ export async function runSingleModerationAction(
   billId: string,
   sessionId: string
 ): Promise<SingleModerationResult> {
+
+  if (!PAID_AI_ENABLED) {
+    return {
+      success: false,
+      error: "AI機能は現在無効です。"
+    };
+  }
+
   await requireAdmin();
 
   try {

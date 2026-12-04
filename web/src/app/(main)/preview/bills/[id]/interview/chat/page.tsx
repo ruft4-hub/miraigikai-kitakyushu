@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
 import { AlertTriangle } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -50,6 +51,8 @@ export default async function InterviewPreviewChatPage({
   params,
   searchParams,
 }: InterviewPreviewChatPageProps) {
+  if (!PAID_AI_ENABLED) notFound();
+
   const [{ id: billId }, { token }] = await Promise.all([params, searchParams]);
 
   // トークン検証

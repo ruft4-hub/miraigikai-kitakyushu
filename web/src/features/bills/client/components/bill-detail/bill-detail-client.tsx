@@ -1,5 +1,7 @@
 "use client";
 
+import { PAID_AI_ENABLED } from "@/lib/ai/paid-ai-enabled";
+
 import type { ReactNode } from "react";
 import { useRef } from "react";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
@@ -37,16 +39,24 @@ export function BillDetailClient({
     chatButtonRef.current?.openWithText(selectedText);
   };
 
+  const content = (
+    <>
+    {currentDifficulty === "hard" &&
+      bill.bill_content?.difficulty_level === "normal" && (
+        <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+          詳細版は現在準備中です。通常版の情報を表示しています。
+        </p>
+      )}
+    {children}
+    </>
+  );
+
+  if (!PAID_AI_ENABLED) return content;
+
   return (
     <>
       <TextSelectionWrapper onOpenChat={handleOpenChat}>
-        {currentDifficulty === "hard" &&
-          bill.bill_content?.difficulty_level === "normal" && (
-            <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
-              詳細版は現在準備中です。通常版の情報を表示しています。
-            </p>
-          )}
-        {children}
+        {content}
       </TextSelectionWrapper>
 
       {/* チャット機能 */}

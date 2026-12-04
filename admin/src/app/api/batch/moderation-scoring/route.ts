@@ -1,3 +1,4 @@
+import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { runBatchModerationScoringChunk } from "@/features/interview-reports/server/services/batch-moderation-scoring";
 
@@ -6,6 +7,11 @@ export const maxDuration = 300;
 const MAX_CHUNK_SIZE = 100;
 
 export async function POST(request: Request) {
+
+  if (!PAID_AI_ENABLED) {
+    return paidAiDisabledResponse();
+  }
+
   try {
     await requireAdmin();
   } catch {
