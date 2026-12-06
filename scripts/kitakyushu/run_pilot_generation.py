@@ -284,6 +284,7 @@ def review_response(context, raw):
 
 def send_once(payload, api_key):
 
+    raise RuntimeError("API送信は現在の運用方針により禁止されています。")
     connection = http.client.HTTPSConnection(
         HOST,
         timeout=120,
@@ -339,6 +340,9 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if args.send:
+        raise SystemExit("API送信は現在の運用方針により禁止されています。")
 
     context = preflight(
         args.requests,
