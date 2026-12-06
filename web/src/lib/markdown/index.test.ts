@@ -6,7 +6,7 @@ describe("parseMarkdown", () => {
   it("should not allow malicious iframe elements", async () => {
     const markdown = `<iframe src="https://malicious.com/evil" onload="alert('XSS')"></iframe>
 
-https://www.youtube.com/watch?v=safe123`;
+https://www.youtube.com/watch?v=safe123ABCD`;
 
     const result = await parseMarkdown(markdown);
     const html = renderToStaticMarkup(result);
@@ -14,6 +14,6 @@ https://www.youtube.com/watch?v=safe123`;
     // 悪意のあるiframeは削除され、YouTube埋め込みだけが残ることを確認
     expect(html).not.toContain("malicious.com");
     expect(html).not.toContain("onload");
-    expect(html).toContain('src="https://www.youtube.com/embed/safe123"');
+    expect(html).toContain('src="https://www.youtube.com/embed/safe123ABCD"');
   });
 });

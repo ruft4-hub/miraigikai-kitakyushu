@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 HOSTS = {
     "www.city.kitakyushu.lg.jp",
@@ -94,21 +94,50 @@ def compare(previous, current):
         ]
     }
 
+
+def official_url(url):
+    try:
+        parts = urlsplit(url)
+        return (
+            parts.scheme == "https"
+            and parts.hostname in HOSTS
+            and parts.username is None
+            and parts.password is None
+            and parts.port in {None, 443}
+        )
+    except ValueError:
+        return False
+
+
+class SafeRedirect(HTTPRedirectHandler):
+    def redirect_request(
+        self, req, fp, code, msg, headers, newurl
+    ):
+        if not official_url(newurl):
+            raise ValueError("許可されていない転送先")
+
+        return super().redirect_request(
+            req, fp, code, msg, headers, newurl
+        )
+
+
 def fetch(source):
     url = source["url"]
     parts = urlsplit(url)
 
-    if parts.scheme != "https" or parts.hostname not in HOSTS:
+    if not official_url(url):
         raise ValueError("監視対象URLが不正です")
 
     req = Request(url, headers={
         "User-Agent": "Miraigikai-Kitakyushu-Monitor/0.1"
     })
 
-    with urlopen(req, timeout=30) as response:
+    opener = build_opener(SafeRedirect())
+
+    with opener.open(req, timeout=30) as response:
         final = urlsplit(response.geturl())
 
-        if final.scheme != "https" or final.hostname not in HOSTS:
+        if not official_url(response.geturl()):
             raise ValueError("取得先URLが不正です")
 
         if response.status != 200:

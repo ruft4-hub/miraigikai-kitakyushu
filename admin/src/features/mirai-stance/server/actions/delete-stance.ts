@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+
 import {
   invalidateWebCache,
   WEB_CACHE_TAGS,
@@ -8,6 +10,8 @@ import { getErrorMessage } from "@/lib/utils/get-error-message";
 import { deleteMiraiStance } from "../repositories/mirai-stance-repository";
 
 export async function deleteStance(stanceId: string) {
+  await requireAdmin();
+
   try {
     await deleteMiraiStance(stanceId);
 

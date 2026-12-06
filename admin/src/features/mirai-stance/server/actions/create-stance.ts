@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+
 import {
   invalidateWebCache,
   WEB_CACHE_TAGS,
@@ -11,6 +13,8 @@ import { createMiraiStance } from "../repositories/mirai-stance-repository";
 import { closeInterviewsOnStancePublish } from "../services/close-interviews-on-stance-publish";
 
 export async function createStance(billId: string, data: StanceInput) {
+  await requireAdmin();
+
   try {
     const input = stanceInputSchema.parse(data);
     await createMiraiStance(billId, input);

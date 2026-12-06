@@ -1,5 +1,7 @@
 "use server";
 
+import { requireAdmin } from "@/features/auth/server/lib/auth-server";
+
 import {
   invalidateWebCache,
   WEB_CACHE_TAGS,
@@ -14,6 +16,8 @@ import {
 import { closeInterviewsOnStancePublish } from "../services/close-interviews-on-stance-publish";
 
 export async function updateStance(stanceId: string, data: StanceInput) {
+  await requireAdmin();
+
   try {
     const input = stanceInputSchema.parse(data);
     const before = await findStanceById(stanceId);

@@ -641,9 +641,6 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apply_admin_role_if_eligible":
-{ Args: { "target_user_id": string }; Returns: boolean
-                           },
 "bulk_publish_reports":
 { Args: { "p_config_id": string,"p_max_moderation_score": number,"p_min_content_richness": number }; Returns: number
                            },

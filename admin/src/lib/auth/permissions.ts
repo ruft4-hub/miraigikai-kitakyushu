@@ -4,7 +4,8 @@ import type { User } from "../supabase/auth";
  */
 export function checkAdminPermission(user: User | null): boolean {
   if (!user) return false;
-  const roles = user.app_metadata?.roles || [];
+  const roles = user.app_metadata?.roles;
+  if (!Array.isArray(roles)) return false;
   return roles.includes("admin");
 }
 
@@ -13,6 +14,7 @@ export function checkAdminPermission(user: User | null): boolean {
  */
 export function checkEditorPermission(user: User | null): boolean {
   if (!user) return false;
-  const roles = user.app_metadata?.roles || [];
+  const roles = user.app_metadata?.roles;
+  if (!Array.isArray(roles)) return false;
   return roles.includes("admin") || roles.includes("editor");
 }
