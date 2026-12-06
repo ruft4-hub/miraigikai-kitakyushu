@@ -141,10 +141,62 @@ def build_requests(package):
                 "source_text": explanation["source_text"]
             }
 
-        require(
-            not evidence.get("petition_evidence"),
-            "陳情は個人情報確認後に対応"
-        )
+        petition_summary = None
+
+        if slug.startswith("2026-09-petition-") or evidence.get("petition_evidence"):
+            import hashlib
+            import json
+
+            require(
+                slug == "2026-09-petition-102",
+                "未承認の陳情"
+            )
+
+            safe = evidence.get("safe_petition_summary")
+            approval = evidence.get("privacy_approval")
+
+            require(
+                isinstance(safe, dict)
+                and isinstance(approval, dict),
+                "陳情は個人情報確認後に対応"
+            )
+
+            digest = hashlib.sha256(
+                json.dumps(
+                    safe, ensure_ascii=False, indent=2
+                ).encode("utf-8")
+            ).hexdigest()
+
+            require(
+                digest == "480f4cac0975c373772d02f9be30d7369224f4aa486e70f35009e10abda772f3"
+                and approval.get("summary_sha256") == digest
+                and approval.get("slug") == slug
+                and approval.get("human_privacy_review_completed") is True
+                and approval.get("manual_generation_authorized") is True
+                and approval.get("database_import_authorized") is False
+                and approval.get("public_release_authorized") is False
+                and approval.get("automatic_publish") is False,
+                "匿名化承認またはハッシュの不一致"
+            )
+
+            require(
+                not pages and not financial
+                and not proposer and not explanation
+                and not evidence.get("source_text")
+                and safe.get("personal_details_included") is False
+                and safe.get("original_petition_verified") is False
+                and record["original_source_available"] is False
+                and metadata["name"] == safe["official_title"],
+                "陳情の生成対象に未承認情報が含まれる"
+            )
+
+            petition_summary = {
+                "source_url": safe["source_url"],
+                "received_date": safe["received_date"],
+                "committee": safe["committee"],
+                "requests": safe["requests"],
+                "original_petition_verified": False
+            }
 
         urls = sorted(allowed_urls(record))
 
@@ -169,6 +221,12 @@ def build_requests(package):
             "minutes_explanation": explanation,
             "allowed_source_urls": urls
         }
+
+        if petition_summary is not None:
+            facts["official_proposer"] = None
+            facts["proposing_members"] = None
+            facts["proposing_groups"] = None
+            facts["petition_summary"] = petition_summary
 
         for level in ("normal", "hard"):
 
