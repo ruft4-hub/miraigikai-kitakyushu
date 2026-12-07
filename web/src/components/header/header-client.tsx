@@ -44,12 +44,9 @@ export function HeaderClient({ difficultyLevel }: HeaderClientProps) {
                 width={42}
                 height={36}
               />
-              <Image
-                src="/img/service-logo.svg"
-                alt="みらい議会"
-                width={115}
-                height={21}
-              />
+              <span className="text-lg font-extrabold whitespace-nowrap">
+                みらい議会
+              </span>
 
               <span className="text-sm font-bold whitespace-nowrap">
                 ＠北九州市

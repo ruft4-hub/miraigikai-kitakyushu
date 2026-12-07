@@ -28,7 +28,7 @@ export function BillShareButtonsClient({
   };
 
   const handleReport = () => {
-    window.open(EXTERNAL_LINKS.REPORT, "_blank");
+    window.location.href = EXTERNAL_LINKS.REPORT;
   };
 
   return (

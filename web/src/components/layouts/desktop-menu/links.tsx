@@ -63,7 +63,8 @@ export function DesktopMenuLinks() {
           lineHeight: "1.48em",
         }}
       >
-        © 2025 Team Mirai
+        これは政党チームみらいが運営しているものではありません。北九州市・北九州市議会の公式サイトではありません。
+        原著作権表示：© 2025 Team Mirai
       </p>
     </div>
   );

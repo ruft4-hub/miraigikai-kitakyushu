@@ -94,7 +94,30 @@ function FooterPolicies() {
 function FooterCopyright() {
   return (
     <div className="text-center text-sm font-medium text-slate-800">
-      © 2025 Team Mirai All rights Reserved
+      <p className="mb-3 text-xs leading-relaxed">
+        これは政党チームみらいが運営しているものではありません。
+        北九州市・北九州市議会の公式サイトではありません。
+        本サイトは個人による自主制作版です。
+      </p>
+      <p className="mb-3 text-xs">
+        <a href="https://github.com/ruft4-hub/miraigikai-kitakyushu"
+          target="_blank" rel="noopener noreferrer"
+          className="underline">
+          ソースコード（AGPL-3.0）
+        </a>
+        <span> / </span>
+        <a href="https://gikai.team-mir.ai/"
+          target="_blank" rel="noopener noreferrer"
+          className="underline">
+          本家みらい議会
+        </a>
+      </p>
+      <p className="mb-3 text-xs">
+        <a href="mailto:enes878274@gmail.com" className="underline">
+          お問い合わせ
+        </a>
+      </p>
+      <p>原著作権表示：© 2025 Team Mirai</p>
     </div>
   );
 }

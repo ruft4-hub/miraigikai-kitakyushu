@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Database,
   Github,
-  ScrollText,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,15 +22,7 @@ const links = [
     href: routes.developersOpenDataApi(),
     icon: Database,
     title: "オープンデータAPI",
-    description: "AIインタビューの回答データを取得できるAPIのリファレンス。",
-    external: false,
-  },
-  {
-    href: routes.interviewDataTerms(),
-    icon: ScrollText,
-    title: "みらい議会＠北九州市AIインタビューデータ利用規約",
-    description:
-      "オープンデータとして提供されるインタビューデータの利用条件。APIで取得したデータを利用・再配布する際にご参照ください。",
+    description: "公開議案の情報を取得するためのAPIリファレンス。",
     external: false,
   },
   {
@@ -102,7 +93,7 @@ export default function DevelopersPage() {
           </header>
 
           <p className="text-[15px] leading-loose tracking-wide text-mirai-text-subtle">
-            みらい議会＠北九州市では、AIインタビューに寄せられた議案への意見を、オープンデータとして公開することを目指しています。
+            みらい議会＠北九州市では、議案情報の提供とオープンソースソフトウェアの活用を通じて、市民による議会情報の理解を支援します。現在、AIインタビュー機能は提供していません。
           </p>
 
           <div className="flex flex-col border-t border-neutral-200">

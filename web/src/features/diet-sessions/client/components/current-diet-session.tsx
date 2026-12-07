@@ -50,7 +50,7 @@ export function CurrentDietSession({
                 : "bg-mirai-surface-muted text-mirai-text-secondary"
             }`}
           >
-            {inSession ? "会期中" : closedSession ? "閉会中" : "情報準備中"}
+            {inSession ? "登録会期・期間内" : closedSession ? "過去の掲載会期" : "情報準備中"}
           </span>
           {inSession && (
             <span className="text-[15px] font-bold text-mirai-brand-teal-deep md:ml-auto">
@@ -65,9 +65,12 @@ export function CurrentDietSession({
         )}
         {!inSession && !closedSession && (
           <p className="text-sm text-mirai-text-secondary">
-            北九州市議会の会期情報は現在準備中です。
+            本サイトへの会期情報の掲載を準備しています。
           </p>
         )}
+        <p className="text-xs leading-relaxed text-mirai-text-secondary">
+          本サイトに登録された会期情報に基づく表示です。最新の会期や開催状況は、北九州市議会の公式情報をご確認ください。
+        </p>
       </div>
     </Container>
   );
@@ -126,7 +129,7 @@ function ClosedSessionSummary({ session }: { session: DietSession }) {
   return (
     <div className="-mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
       <span className="text-[15px] font-bold text-mirai-brand-teal-deep">
-        {session.name}は終了しました
+        {session.name}
       </span>
       {/*
         区切りの記号は置かない。折り返すと行頭に残って意味を持たない記号に
