@@ -358,3 +358,12 @@ button {
     display: none; /* Chrome/Safari */
   }
 }
+
+/* Kitakyushu: system font fallbacks */
+:root {
+  --font-noto-sans-jp: system-ui, "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, sans-serif;
+  --font-lexend-giga: "Avenir Next", Arial, system-ui, sans-serif;
+  --font-noto-serif-jp: "Hiragino Mincho ProN",
+    "Yu Mincho", serif;
+}
