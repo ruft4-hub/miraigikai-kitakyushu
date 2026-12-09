@@ -10,10 +10,11 @@ import {
   ChatButton,
   type ChatButtonRef,
 } from "@/features/chat/client/components/chat-button";
-import type { BillWithContent } from "../../../shared/types";
+import type { BillChatContext } from "../../../shared/types";
 
 interface BillDetailClientProps {
-  bill: BillWithContent;
+  isDifficultyFallback: boolean;
+  chatContext?: BillChatContext;
   currentDifficulty: DifficultyLevelEnum;
   hasInterviewConfig: boolean;
   children: ReactNode;
@@ -28,7 +29,8 @@ interface BillDetailClientProps {
  *   SSRを保持しつつクライアントサイド機能を実装
  */
 export function BillDetailClient({
-  bill,
+  isDifficultyFallback,
+  chatContext,
   currentDifficulty,
   hasInterviewConfig,
   children,
@@ -41,13 +43,15 @@ export function BillDetailClient({
 
   const content = (
     <>
-    {currentDifficulty === "hard" &&
-      bill.bill_content?.difficulty_level === "normal" && (
-        <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+      {isDifficultyFallback && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700"
+        >
           詳細版は現在準備中です。通常版の情報を表示しています。
         </p>
       )}
-    {children}
+      {children}
     </>
   );
 
@@ -62,7 +66,7 @@ export function BillDetailClient({
       {/* チャット機能 */}
       <ChatButton
         ref={chatButtonRef}
-        billContext={bill}
+        billContext={chatContext}
         hasInterviewConfig={hasInterviewConfig}
         difficultyLevel={currentDifficulty}
       />

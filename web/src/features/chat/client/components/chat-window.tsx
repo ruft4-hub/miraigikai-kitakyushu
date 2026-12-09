@@ -19,7 +19,7 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Button } from "@/components/ui/button";
-import type { BillWithContent } from "@/features/bills/shared/types";
+import type { BillChatContext } from "@/features/bills/shared/types";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useViewportHeight } from "@/hooks/use-viewport-height";
@@ -31,7 +31,7 @@ import { SystemMessage } from "./system-message";
 import { UserMessage } from "./user-message";
 
 interface ChatWindowProps {
-  billContext?: BillWithContent;
+  billContext?: BillChatContext;
   hasInterviewConfig?: boolean;
   difficultyLevel: string;
   chatState: ReturnType<typeof import("@ai-sdk/react").useChat>;
@@ -65,7 +65,7 @@ function ChatMessages({
   pageContext,
   sessionId,
 }: {
-  billContext?: BillWithContent;
+  billContext?: BillChatContext;
   hasInterviewConfig?: boolean;
   difficultyLevel: string;
   messages: ChatWindowProps["chatState"]["messages"];

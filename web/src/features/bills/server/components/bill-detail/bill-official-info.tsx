@@ -1,5 +1,8 @@
 import type { BillWithContent } from "../../../shared/types";
 
+const APPROVED_SESSION_URL =
+  "https://www.city.kitakyushu.lg.jp/sigikai/g0100430.html";
+
 function getSafeOfficialUrl(value: string | null): string | null {
   if (!value) return null;
 
@@ -56,7 +59,9 @@ export function BillOfficialInfo({ bill }: { bill: BillWithContent }) {
               rel="noopener noreferrer"
               className="text-primary-accent underline"
             >
-              議案の公式資料（外部サイト）
+              {bill.source_url === APPROVED_SESSION_URL
+                ? "会期情報（北九州市議会）"
+                : "議案の公式資料（外部サイト）"}
             </a>
           ) : (
             <p className="text-mirai-text-secondary">

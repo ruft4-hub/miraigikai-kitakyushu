@@ -62,6 +62,10 @@ export type BillWithContent = Bill & {
   publicReportCount?: number;
 };
 
+export type BillChatContext = Pick<Bill, "id" | "name"> & {
+  bill_content?: Pick<BillContent, "title">;
+};
+
 // タグごとにグループ化された議案
 export type BillsByTag = {
   tag: BillTag & { description?: string; priority: number };

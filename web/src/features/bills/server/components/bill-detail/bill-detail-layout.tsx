@@ -4,6 +4,7 @@ import { BillDetailClient } from "../../../client/components/bill-detail/bill-de
 import { BillDisclaimer } from "../../../client/components/bill-detail/bill-disclaimer";
 import { BillStatusProgress } from "../../../client/components/bill-detail/bill-status-progress";
 import type { BillWithContent } from "../../../shared/types";
+import { getBillDetailClientProps } from "../../../shared/utils/get-bill-detail-client-props";
 import { BillShareButtons } from "../share/bill-share-buttons";
 import { BillContent } from "./bill-content";
 import { BillDecisionInfo } from "./bill-decision-info";
@@ -31,8 +32,7 @@ export async function BillDetailLayout({
         - このパターンによりSSRを保持しつつインタラクティブ機能を実装
       */}
       <BillDetailClient
-        bill={bill}
-        currentDifficulty={currentDifficulty}
+        {...getBillDetailClientProps(bill, currentDifficulty)}
         hasInterviewConfig={false}
       >
         <BillDetailHeader

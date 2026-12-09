@@ -44,6 +44,42 @@ describe("BillOfficialInfo", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  const sessionUrl = "https://www.city.kitakyushu.lg.jp/sigikai/g0100430.html";
+
+  it("承認済み会期ページを会期情報として表示する", () => {
+    render(
+      <BillOfficialInfo
+        bill={createMockBill({ is_sample: false, source_url: sessionUrl })}
+      />
+    );
+    expect(
+      screen.getByRole("link", { name: "会期情報（北九州市議会）" })
+    ).toHaveAttribute("href", sessionUrl);
+  });
+
+  it.each([
+    [
+      "予算資料のテスト用URL",
+      "https://www.city.kitakyushu.lg.jp/files/999999999.pdf#page=2",
+    ],
+    ["9月の既存資料", "https://www.city.kitakyushu.lg.jp/files/001227673.pdf"],
+    ["別ホスト", "https://example.com/sigikai/g0100430.html"],
+    ["クエリ付きURL", sessionUrl + "?q=other"],
+    ["別の会期", "https://www.city.kitakyushu.lg.jp/sigikai/g0100431.html"],
+  ])("%sは従来の公式資料ラベルを維持する", (_, url) => {
+    render(
+      <BillOfficialInfo
+        bill={createMockBill({ is_sample: false, source_url: url })}
+      />
+    );
+    expect(
+      screen.getByRole("link", { name: "議案の公式資料（外部サイト）" })
+    ).toHaveAttribute("href", url);
+    expect(
+      screen.queryByRole("link", { name: "会期情報（北九州市議会）" })
+    ).not.toBeInTheDocument();
+  });
+
   it("議決済みの場合は議決資料を表示する", () => {
     render(
       <BillOfficialInfo
