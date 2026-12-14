@@ -33,7 +33,6 @@ export async function initializeInterviewChat(
   interviewConfigId: string,
   deps?: InitializeInterviewChatDeps
 ): Promise<InitializeInterviewChatResult> {
-
   if (!PAID_AI_ENABLED) {
     throw new Error("AI機能は現在無効です。");
   }

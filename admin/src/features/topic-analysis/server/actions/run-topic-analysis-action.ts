@@ -21,11 +21,10 @@ interface RunTopicAnalysisResult {
 export async function runTopicAnalysisAction(
   billId: string
 ): Promise<RunTopicAnalysisResult> {
-
   if (!PAID_AI_ENABLED) {
     return {
       success: false,
-      error: "AI機能は現在無効です。"
+      error: "AI機能は現在無効です。",
     };
   }
 

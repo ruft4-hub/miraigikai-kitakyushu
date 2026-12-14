@@ -50,12 +50,8 @@ async function _mockResponse(_req: Request) {
 }
 
 export async function POST(req: Request) {
-
   if (!PAID_AI_ENABLED) {
-    return Response.json(
-      { error: "AI機能は現在無効です。" },
-      { status: 503 }
-    );
+    return Response.json({ error: "AI機能は現在無効です。" }, { status: 503 });
   }
 
   // Vercel node環境でinstrumentationが自動で起動しない問題対応

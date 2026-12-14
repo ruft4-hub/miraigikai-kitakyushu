@@ -1,4 +1,7 @@
-import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
+import {
+  PAID_AI_ENABLED,
+  paidAiDisabledResponse,
+} from "@/lib/ai/paid-ai-enabled";
 import {
   PROMPT_VERSION,
   TOPIC_MODEL,
@@ -22,7 +25,6 @@ const json = (body: unknown, status = 200) =>
 
 /** ユーザー向けトピック分析の手動実行入口（Admin）。version 作成 → Cloud Run Job 起動。 */
 export async function POST(request: Request) {
-
   if (!PAID_AI_ENABLED) {
     return paidAiDisabledResponse();
   }

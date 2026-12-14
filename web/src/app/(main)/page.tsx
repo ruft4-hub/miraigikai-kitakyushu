@@ -156,7 +156,6 @@ export default async function Home() {
         {/* みらい議会とは セクション */}
         <About />
 
-
         {/* 免責事項 */}
         <BillDisclaimer />
       </Container>

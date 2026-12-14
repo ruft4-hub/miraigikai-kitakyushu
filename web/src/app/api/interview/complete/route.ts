@@ -8,12 +8,8 @@ import {
 } from "@/features/interview-session/shared/utils/optional-boolean";
 
 export async function POST(req: Request) {
-
   if (!PAID_AI_ENABLED) {
-    return Response.json(
-      { error: "AI機能は現在無効です。" },
-      { status: 503 }
-    );
+    return Response.json({ error: "AI機能は現在無効です。" }, { status: 503 });
   }
 
   const { sessionId, isPublic, isDataReuseConsented } = await req.json();

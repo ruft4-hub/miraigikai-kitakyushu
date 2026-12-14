@@ -5,21 +5,23 @@ import { rehypeEmbedYouTube } from "./rehype-embed-youtube";
 function transform(url: string, autoLink = false) {
   const tree: Root = {
     type: "root",
-    children: [{
-      type: "element",
-      tagName: "p",
-      properties: {},
-      children: [
-        autoLink
-          ? {
-              type: "element",
-              tagName: "a",
-              properties: { href: url },
-              children: [{ type: "text", value: url }],
-            }
-          : { type: "text", value: url },
-      ],
-    }],
+    children: [
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          autoLink
+            ? {
+                type: "element",
+                tagName: "a",
+                properties: { href: url },
+                children: [{ type: "text", value: url }],
+              }
+            : { type: "text", value: url },
+        ],
+      },
+    ],
   };
 
   rehypeEmbedYouTube()(tree);

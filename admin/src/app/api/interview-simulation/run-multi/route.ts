@@ -1,4 +1,7 @@
-import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
+import {
+  PAID_AI_ENABLED,
+  paidAiDisabledResponse,
+} from "@/lib/ai/paid-ai-enabled";
 import type {
   PromptBillInput,
   InterviewQuestion as PromptInterviewQuestion,
@@ -100,7 +103,6 @@ async function buildPipelineParams(params: MultiSimulationRunRequest) {
 }
 
 export async function POST(request: Request) {
-
   if (!PAID_AI_ENABLED) {
     return paidAiDisabledResponse();
   }

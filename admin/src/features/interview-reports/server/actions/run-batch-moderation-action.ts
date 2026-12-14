@@ -59,11 +59,10 @@ export async function fetchModerationTargetIds(
 export async function runModerationChunkAction(
   reportIds: string[]
 ): Promise<ModerationChunkResult> {
-
   if (!PAID_AI_ENABLED) {
     return {
       success: false,
-      error: "AI機能は現在無効です。"
+      error: "AI機能は現在無効です。",
     };
   }
 

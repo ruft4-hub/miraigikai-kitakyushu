@@ -4,9 +4,6 @@ import NextTopLoader from "nextjs-toploader";
 import type { ReactNode } from "react";
 import { env } from "@/lib/env";
 
-
-
-
 const isDev = process.env.NODE_ENV === "development";
 const isStaging = process.env.VERCEL_TARGET_ENV === "staging";
 const siteTitle = "みらい議会＠北九州市";
@@ -75,9 +72,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body
-        className="font-sans antialiased bg-mirai-surface-light"
-      >
+      <body className="font-sans antialiased bg-mirai-surface-light">
         <NextTopLoader showSpinner={false} color="#DCA51D" />
         {children}
       </body>

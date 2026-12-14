@@ -100,15 +100,21 @@ function FooterCopyright() {
         本サイトは個人による自主制作版です。
       </p>
       <p className="mb-3 text-xs">
-        <a href="https://github.com/ruft4-hub/miraigikai-kitakyushu"
-          target="_blank" rel="noopener noreferrer"
-          className="underline">
+        <a
+          href="https://github.com/ruft4-hub/miraigikai-kitakyushu"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           ソースコード（AGPL-3.0）
         </a>
         <span> / </span>
-        <a href="https://gikai.team-mir.ai/"
-          target="_blank" rel="noopener noreferrer"
-          className="underline">
+        <a
+          href="https://gikai.team-mir.ai/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           本家みらい議会
         </a>
       </p>

@@ -68,8 +68,8 @@
   --color-mirai-text-slate: #4b5563;
 
   /* Surface / Background */
-  --color-mirai-surface: #FFF8E3;
-  --color-mirai-surface-light: #FFFAEB;
+  --color-mirai-surface: #fff8e3;
+  --color-mirai-surface-light: #fffaeb;
   --color-mirai-surface-grouped: #f2f2f7;
   --color-mirai-surface-muted: #e5e5ea;
   --color-mirai-surface-tag: #e8e8e8;
@@ -107,15 +107,15 @@
   --color-mirai-progress-fill: #a9e89d;
 
   /* Gradient endpoints */
-  --color-mirai-gradient-start: #DCA51D;
-  --color-mirai-gradient-end: #F4D675;
+  --color-mirai-gradient-start: #dca51d;
+  --color-mirai-gradient-end: #f4d675;
 
   /* Team Mirai brand (party design system) */
   --color-mirai-brand-teal: #795509;
   --color-mirai-brand-teal-hover: #684708;
-  --color-mirai-brand-teal-deep: #63460A;
-  --color-mirai-brand-teal-ink: #29200E;
-  --color-mirai-brand-mint: #FFF3CB;
+  --color-mirai-brand-teal-deep: #63460a;
+  --color-mirai-brand-teal-ink: #29200e;
+  --color-mirai-brand-mint: #fff3cb;
 
   /* Topic analysis */
   --color-topic-info-bg: #e5f3f0;
@@ -133,7 +133,7 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #FFFAEB;
+  --background: #fffaeb;
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -262,7 +262,7 @@
   }
 
   .bg-mirai-light-gradient {
-    background-image: linear-gradient(to bottom, #FFF3CB, #FFFAEB);
+    background-image: linear-gradient(to bottom, #fff3cb, #fffaeb);
   }
 
   .bg-mirai-white-fade {
@@ -361,9 +361,8 @@ button {
 
 /* Kitakyushu: system font fallbacks */
 :root {
-  --font-noto-sans-jp: system-ui, "Hiragino Kaku Gothic ProN",
-    "Yu Gothic", Meiryo, sans-serif;
+  --font-noto-sans-jp:
+    system-ui, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
   --font-lexend-giga: "Avenir Next", Arial, system-ui, sans-serif;
-  --font-noto-serif-jp: "Hiragino Mincho ProN",
-    "Yu Mincho", serif;
+  --font-noto-serif-jp: "Hiragino Mincho ProN", "Yu Mincho", serif;
 }

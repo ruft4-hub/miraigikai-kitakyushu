@@ -17,11 +17,10 @@ export async function runSingleModerationAction(
   billId: string,
   sessionId: string
 ): Promise<SingleModerationResult> {
-
   if (!PAID_AI_ENABLED) {
     return {
       success: false,
-      error: "AI機能は現在無効です。"
+      error: "AI機能は現在無効です。",
     };
   }
 

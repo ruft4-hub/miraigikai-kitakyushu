@@ -5,8 +5,5 @@
 export const PAID_AI_ENABLED: boolean = false;
 
 export function paidAiDisabledResponse(): Response {
-  return Response.json(
-    { error: "AI機能は現在無効です。" },
-    { status: 503 }
-  );
+  return Response.json({ error: "AI機能は現在無効です。" }, { status: 503 });
 }

@@ -1,10 +1,12 @@
-import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
+import {
+  PAID_AI_ENABLED,
+  paidAiDisabledResponse,
+} from "@/lib/ai/paid-ai-enabled";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { handleConfigGeneration } from "@/features/interview-config/server/services/handle-config-generation";
 import type { ConfigGenerationStage } from "@/features/interview-config/shared/schemas";
 
 export async function POST(req: Request) {
-
   if (!PAID_AI_ENABLED) {
     return paidAiDisabledResponse();
   }

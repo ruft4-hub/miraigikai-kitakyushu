@@ -10,10 +10,7 @@ export async function getBillContentWithDifficulty(
   billId: string,
   difficultyLevel: DifficultyLevelEnum
 ) {
-  const content = await findBillContentByDifficulty(
-    billId,
-    difficultyLevel
-  );
+  const content = await findBillContentByDifficulty(billId, difficultyLevel);
 
   if (content || difficultyLevel !== "hard") {
     return content;
