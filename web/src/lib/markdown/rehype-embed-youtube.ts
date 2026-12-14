@@ -32,9 +32,7 @@ function extractYouTubeId(url: string): string | null {
       }
     }
 
-    return id && /^[A-Za-z0-9_-]{11}$/.test(id)
-      ? id
-      : null;
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
   } catch {
     return null;
   }

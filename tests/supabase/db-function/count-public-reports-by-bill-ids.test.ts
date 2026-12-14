@@ -3,9 +3,12 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
 } from "../utils";
+import { createPublishedReportFixtures } from "../published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 /**
  * 公開の定義は「管理者公開 × ユーザー公開」。
@@ -58,9 +61,9 @@ describe("count_public_reports_by_bill_ids", () => {
 
   beforeAll(async () => {
     user = await createTestUser();
-    billPublic = await createTestBill();
-    billMixed = await createTestBill();
-    billEmpty = await createTestBill();
+    billPublic = await publishedReports.createBill();
+    billMixed = await publishedReports.createBill();
+    billEmpty = await publishedReports.createBill();
 
     const configPublic = await createConfig(billPublic.id);
     await insertReport(configPublic, { admin: true, user: true });

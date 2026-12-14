@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { createDietSession } from "../../server/actions/create-diet-session";
 import type { DietSession } from "../../shared/types";
 
 export function DietSessionForm() {
+  const router = useRouter();
   const nameId = useId();
   const slugId = useId();
   const shugiinUrlId = useId();
@@ -74,6 +76,7 @@ export function DietSessionForm() {
         setSessionType(null);
         setSourceUrl("");
         setIsSample(true);
+        router.refresh();
       }
     } catch (error) {
       console.error("Create diet session error:", error);

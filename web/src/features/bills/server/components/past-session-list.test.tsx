@@ -44,7 +44,7 @@ describe("PastSessionList", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "過去の会期一覧" })
+      screen.getByRole("heading", { name: "会期から議案を探す" })
     ).toBeInTheDocument();
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(2);
@@ -88,9 +88,13 @@ describe("PastSessionList", () => {
     expect(screen.queryByText("サンプルデータ")).not.toBeInTheDocument();
   });
 
-  it("会期がなければ何も出さない", () => {
-    const { container } = render(<PastSessionList sessions={[]} />);
+  it("正常な0件と取得失敗を区別する", () => {
+    const { rerender } = render(<PastSessionList sessions={[]} />);
 
-    expect(container).toBeEmptyDOMElement();
+    expect(
+      screen.getByText("現在、表示できる会期はありません。")
+    ).toBeInTheDocument();
+    rerender(<PastSessionList sessions={null} />);
+    expect(screen.getByText(/読み込めませんでした/)).toBeInTheDocument();
   });
 });

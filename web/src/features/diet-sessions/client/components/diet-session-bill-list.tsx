@@ -1,12 +1,13 @@
 import { ExternalLink } from "lucide-react";
 import Image from "next/image";
-import type { BillWithContent } from "@/features/bills/shared/types";
+import type { SessionBillCard } from "@/features/bills/shared/types";
 import type { DietSession } from "../../shared/types";
+import { formatSessionPeriod } from "../../shared/utils/format-session-period";
 import { BillListWithStatusFilter } from "./bill-list-with-status-filter";
 
 type Props = {
   session: DietSession;
-  bills: BillWithContent[];
+  bills: SessionBillCard[];
 };
 
 export function DietSessionBillList({ session, bills }: Props) {
@@ -30,9 +31,10 @@ export function DietSessionBillList({ session, bills }: Props) {
     return null;
   })();
 
-  const startDate = new Date(session.start_date);
-  const endDate = new Date(session.end_date);
-  const sessionDescription = `${startDate.getFullYear()}.${startDate.getMonth() + 1}月〜${endDate.getMonth() + 1}月に実施された${session.name}`;
+  const sessionDescription = formatSessionPeriod(
+    session.start_date,
+    session.end_date
+  );
 
   return (
     <div className="flex flex-col gap-8">

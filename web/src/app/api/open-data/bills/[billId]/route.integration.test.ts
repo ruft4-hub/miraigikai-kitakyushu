@@ -6,6 +6,9 @@ import {
 } from "@test-utils/utils";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET } from "./route";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 function callRoute(billId: string, query = ""): Promise<Response> {
   const request = new Request(
@@ -21,7 +24,7 @@ describe("GET /api/open-data/bills/[billId]", () => {
   let draftBillId: string;
 
   beforeAll(async () => {
-    const published = await createTestBill({ publish_status: "published" });
+    const published = await createPublicBill({ publish_status: "published" });
     publishedBillId = published.id;
     await createTestBillContent(publishedBillId, {
       difficulty_level: "normal",

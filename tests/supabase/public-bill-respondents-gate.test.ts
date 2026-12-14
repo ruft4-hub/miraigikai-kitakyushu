@@ -7,10 +7,13 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
   type TestUser,
 } from "./utils";
+import { createPublishedReportFixtures } from "./published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 /**
  * 回答一覧（getPublicBillRespondents）の公開条件 統合テスト。
@@ -25,7 +28,7 @@ describe("getPublicBillRespondents の公開条件 統合テスト", () => {
 
   /** 公開（管理者公開×ユーザー公開）レポートを count 件持つ議案を作る。 */
   async function createBillWithPublicReports(count: number): Promise<string> {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     createdBillIds.push(bill.id);
 
     const { data: config, error: configError } = await adminClient

@@ -2,12 +2,15 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestTag,
-  createTestBill,
+  type createTestBill,
   createTestBillContent,
   createTestBillTag,
   createTestTag,
 } from "@test-utils/utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 // unstable_cache はモジュール初期化時に評価されるため、
 // setup の共通モック（vitest.integration.setup.ts）だけでは不十分。
@@ -40,7 +43,7 @@ describe("getInterviewOpenBills 統合テスト", () => {
     billOverrides: Parameters<typeof createTestBill>[0] = {},
     contentOverrides: Parameters<typeof createTestBillContent>[1] = {}
   ) {
-    const bill = await createTestBill({
+    const bill = await createPublicBill({
       publish_status: "published",
       ...billOverrides,
     });
@@ -118,7 +121,7 @@ describe("getInterviewOpenBills 統合テスト", () => {
   });
 
   it("受付中でない議案は含まれない", async () => {
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await createPublicBill({ publish_status: "published" });
     billIds.push(bill.id);
     await createTestBillContent(bill.id, { difficulty_level: "normal" });
 

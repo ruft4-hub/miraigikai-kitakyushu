@@ -71,8 +71,7 @@ export default async function BillDetailPage({ params }: BillDetailPageProps) {
 
   // 公開条件を満たした実議案のみ補足情報を取得する
   const localMetadata =
-    billWithContent.publish_status === "published" &&
-    !billWithContent.is_sample
+    billWithContent.publish_status === "published" && !billWithContent.is_sample
       ? await findLocalBillMetadataByBillId(billWithContent.id)
       : null;
 

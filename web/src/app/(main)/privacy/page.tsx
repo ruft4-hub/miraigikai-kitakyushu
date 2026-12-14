@@ -19,9 +19,7 @@ export default function PrivacyPage() {
       description="本サイトにおける情報の取り扱いについて説明します。"
       className="pt-24 md:pt-12"
     >
-      <LegalParagraph>
-        最終更新日：2026年12月7日
-      </LegalParagraph>
+      <LegalParagraph>最終更新日：2026年12月7日</LegalParagraph>
 
       <section className="space-y-4">
         <LegalSectionTitle>1. 基本方針</LegalSectionTitle>
@@ -32,12 +30,14 @@ export default function PrivacyPage() {
 
       <section className="space-y-4">
         <LegalSectionTitle>2. 取り扱う情報</LegalSectionTitle>
-        <LegalList items={[
-          "アクセスに伴うIPアドレスや通信・端末に関する情報",
-          "議案の難易度やふりがななどの表示設定",
-          "誤り報告機能を通じて利用者が送信した情報",
-          "認証機能を利用した場合のセッション情報",
-        ]} />
+        <LegalList
+          items={[
+            "アクセスに伴うIPアドレスや通信・端末に関する情報",
+            "議案の難易度やふりがななどの表示設定",
+            "誤り報告機能を通じて利用者が送信した情報",
+            "認証機能を利用した場合のセッション情報",
+          ]}
+        />
         <LegalParagraph>
           通常の議案閲覧に際して、氏名やメールアドレスの登録は求めません。誤り報告には個人情報や機密情報を入力しないでください。
         </LegalParagraph>
@@ -45,12 +45,14 @@ export default function PrivacyPage() {
 
       <section className="space-y-4">
         <LegalSectionTitle>3. 利用目的</LegalSectionTitle>
-        <LegalList items={[
-          "サイトの提供および維持管理",
-          "不正アクセスや過剰な利用の防止",
-          "表示設定の保存",
-          "掲載情報の訂正および改善",
-        ]} />
+        <LegalList
+          items={[
+            "サイトの提供および維持管理",
+            "不正アクセスや過剰な利用の防止",
+            "表示設定の保存",
+            "掲載情報の訂正および改善",
+          ]}
+        />
         <LegalParagraph>
           取得した情報を広告配信や政党の政策立案に利用することはありません。
         </LegalParagraph>
@@ -65,11 +67,13 @@ export default function PrivacyPage() {
 
       <section className="space-y-4">
         <LegalSectionTitle>5. 外部サービス</LegalSectionTitle>
-        <LegalList items={[
-          "Vercel：Webサイトの配信",
-          "Supabase：データベースおよび認証基盤",
-          "Rubyful：ふりがな表示機能",
-        ]} />
+        <LegalList
+          items={[
+            "Vercel：Webサイトの配信",
+            "Supabase：データベースおよび認証基盤",
+            "Rubyful：ふりがな表示機能",
+          ]}
+        />
         <LegalParagraph>
           外部サービスの利用に伴い、通信情報等が各サービス提供者により処理される場合があります。
         </LegalParagraph>

@@ -1,14 +1,14 @@
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { formatDateWithDots } from "@/lib/utils/date";
-import type { BillWithContent } from "../../../shared/types";
+import type { SessionBillCard } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
 import { BillProposalTypeBadge } from "./bill-proposal-type-badge";
 import { BillStatusBadge } from "./bill-status-badge";
 
 interface CompactBillCardProps {
-  bill: BillWithContent;
+  bill: SessionBillCard;
   className?: string;
 }
 

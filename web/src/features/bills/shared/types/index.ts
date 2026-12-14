@@ -62,6 +62,18 @@ export type BillWithContent = Bill & {
   publicReportCount?: number;
 };
 
+export type SessionBillCard = Pick<
+  Bill,
+  | "id"
+  | "name"
+  | "status"
+  | "proposal_type"
+  | "submitted_date"
+  | "thumbnail_url"
+  | "article_kind"
+  | "is_review_completed"
+> & { bill_content?: Pick<BillContent, "title"> };
+
 export type BillChatContext = Pick<Bill, "id" | "name"> & {
   bill_content?: Pick<BillContent, "title">;
 };

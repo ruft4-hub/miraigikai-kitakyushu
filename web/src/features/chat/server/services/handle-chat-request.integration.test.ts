@@ -4,7 +4,6 @@ import type { MockLanguageModelV3 } from "ai/test";
 import {
   adminClient,
   cleanupTestBill,
-  createTestBill,
   createTestUser,
   cleanupTestUser,
   type TestUser,
@@ -21,6 +20,9 @@ import {
 import { ChatError, ChatErrorCode } from "@/features/chat/shared/types/errors";
 import { SUGGEST_INTERVIEW_TOOL_NAME } from "@/features/chat/shared/constants";
 import { recordChatUsage } from "./cost-tracker";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 /**
  * Response のボディストリームを全て読み込み、テキストとして返す。
@@ -129,7 +131,7 @@ describe("handleChatRequest 統合テスト", () => {
     });
 
     it("公開済みbillでトグルONなら knowledgeSource がサーバー側で取得されてプロンプト変数に渡る", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       await adminClient
         .from("bills")
         .update({
@@ -171,7 +173,7 @@ describe("handleChatRequest 統合テスト", () => {
     });
 
     it("公開済みbillでトグルOFFなら knowledgeSource は空文字で渡る", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       await adminClient
         .from("bills")
         .update({
@@ -213,7 +215,7 @@ describe("handleChatRequest 統合テスト", () => {
     });
 
     it("クライアント側で bill 関連フィールドを偽装してもサーバー側のDB値が優先される", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       await adminClient
         .from("bills")
         .update({
@@ -305,7 +307,7 @@ describe("handleChatRequest 統合テスト", () => {
     let billId: string;
 
     beforeEach(async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       billId = bill.id;
       const { error } = await adminClient.from("interview_configs").insert({
         bill_id: billId,

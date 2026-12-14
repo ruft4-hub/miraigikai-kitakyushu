@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   adminClient,
   cleanupTestBill,
@@ -7,6 +7,10 @@ import {
   createTestUser,
   type TestUser,
 } from "../utils";
+import { createPublishedReportFixtures } from "../published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 async function createTestInterviewConfig(billId: string) {
   const { data, error } = await adminClient
@@ -99,7 +103,7 @@ describe("find_open_data_interview_reports", () => {
   });
 
   it("公開×二次利用許諾のレポートのみ返し、許諾なし・非公開は除外する", async () => {
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -142,7 +146,7 @@ describe("find_open_data_interview_reports", () => {
   });
 
   it("公開レポート数が閾値未満の議案は除外する（k-匿名性ゲート）", async () => {
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -179,7 +183,7 @@ describe("find_open_data_interview_reports", () => {
   });
 
   it("新しい順に返り、カーソル以降のページを取得できる", async () => {
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 

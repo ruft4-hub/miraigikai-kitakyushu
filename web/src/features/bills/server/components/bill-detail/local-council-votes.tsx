@@ -26,10 +26,7 @@ const VOTE_COLORS: Record<VoteSymbol, string> = {
 };
 
 function isVoteSymbol(value: unknown): value is VoteSymbol {
-  return (
-    typeof value === "string" &&
-    Object.prototype.hasOwnProperty.call(VOTE_LABELS, value)
-  );
+  return typeof value === "string" && Object.hasOwn(VOTE_LABELS, value);
 }
 
 interface LocalCouncilVotesProps {
@@ -80,10 +77,7 @@ export function LocalCouncilVotes({
       aria-labelledby="local-council-votes-heading"
       className="my-6 rounded-lg border border-gray-200 bg-white p-4"
     >
-      <h2
-        id="local-council-votes-heading"
-        className="mb-4 text-lg font-bold"
-      >
+      <h2 id="local-council-votes-heading" className="mb-4 text-lg font-bold">
         会派別の賛否状況
       </h2>
 
@@ -96,9 +90,7 @@ export function LocalCouncilVotes({
               key={group}
               className="flex flex-wrap items-center justify-between gap-2 py-3"
             >
-              <span className="text-sm font-medium">
-                {group}
-              </span>
+              <span className="text-sm font-medium">{group}</span>
 
               {isVoteSymbol(symbol) ? (
                 <span
@@ -107,9 +99,7 @@ export function LocalCouncilVotes({
                   {symbol} {VOTE_LABELS[symbol]}
                 </span>
               ) : (
-                <span className="text-sm text-gray-600">
-                  データ未確認
-                </span>
+                <span className="text-sm text-gray-600">データ未確認</span>
               )}
             </div>
           );

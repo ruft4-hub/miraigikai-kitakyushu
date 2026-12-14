@@ -9,15 +9,18 @@ import {
   saveTopicsAndAssignments,
   setVersionPublished,
 } from "@mirai-gikai/topic-analysis-core/repository";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
   type TestUser,
 } from "./utils";
+import { createPublishedReportFixtures } from "./published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 /** session + report + interview_opinion を作り、opinionId を返す。 */
 async function createReportWithOpinions(opts: {
@@ -85,7 +88,7 @@ describe("publish / 公開読み取り 統合テスト", () => {
 
   beforeAll(async () => {
     testUser = await createTestUser();
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billId = bill.id;
     const { data: config } = await adminClient
       .from("interview_configs")
@@ -94,6 +97,11 @@ describe("publish / 公開読み取り 統合テスト", () => {
       .single();
     if (!config) throw new Error("config insert failed");
     configId = config.id;
+  });
+
+  afterAll(async () => {
+    if (billId) await cleanupTestBill(billId);
+    if (testUser) await cleanupTestUser(testUser.id);
   });
 
   afterEach(async () => {

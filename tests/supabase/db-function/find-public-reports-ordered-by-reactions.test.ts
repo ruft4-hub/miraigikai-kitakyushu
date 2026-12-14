@@ -1,12 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
   type TestUser,
 } from "../utils";
+import { createPublishedReportFixtures } from "../published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 async function createTestInterviewConfig(billId: string) {
   const { data, error } = await adminClient
@@ -98,7 +101,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("helpful×1+total_content_richnessの重み付きスコア降順でレポートを返す", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -141,7 +144,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("hmmリアクションは重み付きスコアに影響しない", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -173,7 +176,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("helpfulが同数の場合はtotal_content_richnessの差で順序が決まる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -201,7 +204,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("非公開レポートは返さない", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -225,7 +228,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_limitで返却件数を制限できる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -245,7 +248,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_offsetでスキップできる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -276,7 +279,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_stanceでスタンスフィルターをかけられる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -303,7 +306,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_sort_order='newest'で作成日時降順にソートされる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -343,7 +346,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_sort_order='recommended'（デフォルト）で重み付きスコア降順にソートされる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -371,7 +374,7 @@ describe("find_public_reports_by_bill_id_ordered_by_reactions() 関数", () => {
   });
 
   it("p_offsetとp_stanceを組み合わせてページネーションできる", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -425,7 +428,7 @@ describe("count_public_reports_by_stance() 関数", () => {
   });
 
   it("スタンスごとの公開レポート件数を返す", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 
@@ -457,7 +460,7 @@ describe("count_public_reports_by_stance() 関数", () => {
   });
 
   it("非公開レポートはカウントしない", async () => {
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billIds.push(bill.id);
     const config = await createTestInterviewConfig(bill.id);
 

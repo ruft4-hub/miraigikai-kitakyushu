@@ -258,17 +258,8 @@ export async function findPublishedBillsByDietSession(
     .from("bills")
     .select(
       `
-      *,
-      bill_contents!inner (
-        id,
-        bill_id,
-        title,
-        summary,
-        content,
-        difficulty_level,
-        created_at,
-        updated_at
-      )
+      id, name, status, proposal_type, submitted_date, thumbnail_url,
+      article_kind, is_review_completed, bill_contents!inner(title)
     `
     )
     .eq("diet_session_id", dietSessionId)
@@ -692,7 +683,6 @@ export async function findPublicChatBillSummaries(
   }));
 }
 
-
 // ============================================================
 // Local Council Bill Metadata
 // ============================================================
@@ -701,9 +691,7 @@ export async function findPublicChatBillSummaries(
  * 地方議会の補足情報を取得する。
  * 公開条件またはプレビュー認証の確認後に使用する。
  */
-export async function findLocalBillMetadataByBillId(
-  billId: string
-) {
+export async function findLocalBillMetadataByBillId(billId: string) {
   const supabase = createAdminClient();
 
   const { data, error } = await supabase

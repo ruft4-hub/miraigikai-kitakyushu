@@ -23,7 +23,10 @@ describe("getActiveDietSession 統合テスト", () => {
   });
 
   it("アクティブな会期を返す", async () => {
-    const session = await createTestDietSession({ is_active: true });
+    const session = await createTestDietSession({
+      is_sample: false,
+      is_active: true,
+    });
     sessionIds.push(session.id);
 
     const result = await getActiveDietSession();

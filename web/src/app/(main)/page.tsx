@@ -38,7 +38,7 @@ export default async function Home() {
       featuredBills,
       comingSoonBills,
       previousSessionData,
-      pastSessions,
+      sessionDirectory,
     },
     currentSession,
     latestClosedSession,
@@ -91,6 +91,11 @@ export default async function Home() {
       />
 
       <Container>
+        {ENABLE_COUNCIL_SESSION_DISPLAY && (
+          <div className="py-6">
+            <PastSessionList sessions={sessionDirectory} />
+          </div>
+        )}
         <div className="pt-4">
           {getVisibleSampleFlags().includes(true) && (
             <p className="mb-4 text-sm text-mirai-text-secondary">
@@ -134,28 +139,21 @@ export default async function Home() {
       </Container>
 
       {/* 過去の市議会会期セクション（Archive） */}
-      {ENABLE_COUNCIL_SESSION_DISPLAY &&
-        (previousSessionData || pastSessions.length > 0) && (
-          <div className="bg-mirai-surface-muted py-10">
-            <Container>
-              <div className="flex flex-col gap-10">
-                {previousSessionData && (
-                  <PreviousSessionSection
-                    session={previousSessionData.session}
-                    bills={previousSessionData.bills}
-                    totalBillCount={previousSessionData.totalBillCount}
-                  />
-                )}
-                <PastSessionList sessions={pastSessions} />
-              </div>
-            </Container>
-          </div>
-        )}
+      {ENABLE_COUNCIL_SESSION_DISPLAY && previousSessionData && (
+        <div className="bg-mirai-surface-muted py-10">
+          <Container>
+            <PreviousSessionSection
+              session={previousSessionData.session}
+              bills={previousSessionData.bills}
+              totalBillCount={previousSessionData.totalBillCount}
+            />
+          </Container>
+        </div>
+      )}
 
       <Container>
         {/* みらい議会とは セクション */}
         <About />
-
 
         {/* 免責事項 */}
         <BillDisclaimer />

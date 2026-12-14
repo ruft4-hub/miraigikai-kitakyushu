@@ -1,4 +1,7 @@
-import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
+import {
+  PAID_AI_ENABLED,
+  paidAiDisabledResponse,
+} from "@/lib/ai/paid-ai-enabled";
 import { updateVersionStatus } from "@/features/topic-analysis/server/repositories/topic-analysis-repository";
 import { executePhase1 } from "@/features/topic-analysis/server/services/topic-analysis-orchestrator";
 import {
@@ -10,7 +13,6 @@ import { registerNodeTelemetry } from "@/lib/telemetry/register";
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-
   if (!PAID_AI_ENABLED) {
     return paidAiDisabledResponse();
   }

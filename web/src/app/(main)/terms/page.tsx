@@ -19,9 +19,7 @@ export default function TermsPage() {
       description="本サイトをご利用いただく際の基本的なルールです。"
       className="pt-24 md:pt-12"
     >
-      <LegalParagraph>
-        最終更新日：2026年12月7日
-      </LegalParagraph>
+      <LegalParagraph>最終更新日：2026年12月7日</LegalParagraph>
 
       <section className="space-y-4">
         <LegalSectionTitle>第1条（本サイトについて）</LegalSectionTitle>
@@ -42,19 +40,22 @@ export default function TermsPage() {
 
       <section className="space-y-4">
         <LegalSectionTitle>第3条（禁止事項）</LegalSectionTitle>
-        <LegalList items={[
-          "法令に違反する行為",
-          "第三者の権利やプライバシーを侵害する行為",
-          "不正アクセスや過剰な負荷による運営妨害",
-          "運営者や公的機関になりすます行為",
-          "誤り報告機能等を悪用する行為",
-        ]} />
+        <LegalList
+          items={[
+            "法令に違反する行為",
+            "第三者の権利やプライバシーを侵害する行為",
+            "不正アクセスや過剰な負荷による運営妨害",
+            "運営者や公的機関になりすます行為",
+            "誤り報告機能等を悪用する行為",
+          ]}
+        />
       </section>
 
       <section className="space-y-4">
         <LegalSectionTitle>第4条（著作権・ライセンス）</LegalSectionTitle>
         <LegalParagraph>
-          本サイトは、オープンソースソフトウェア「みらい議会」を改修して運営しています。対象となるソフトウェアにはGNU AGPL v3が適用されます。
+          本サイトは、オープンソースソフトウェア「みらい議会」を改修して運営しています。対象となるソフトウェアにはGNU
+          AGPL v3が適用されます。
         </LegalParagraph>
         <LegalParagraph>
           <a

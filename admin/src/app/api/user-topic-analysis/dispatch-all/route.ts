@@ -1,4 +1,7 @@
-import { PAID_AI_ENABLED, paidAiDisabledResponse } from "@/lib/ai/paid-ai-enabled";
+import {
+  PAID_AI_ENABLED,
+  paidAiDisabledResponse,
+} from "@/lib/ai/paid-ai-enabled";
 import { requireAdmin } from "@/features/auth/server/lib/auth-server";
 import { executeTopicAnalysisJob } from "@/lib/cloud-run-job";
 
@@ -16,7 +19,6 @@ const json = (body: unknown, status = 200) =>
  * 既定は incremental（差分）。1 実行で全議案を順次処理する。
  */
 export async function POST(request: Request) {
-
   if (!PAID_AI_ENABLED) {
     return paidAiDisabledResponse();
   }

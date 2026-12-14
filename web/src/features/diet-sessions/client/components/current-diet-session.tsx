@@ -50,7 +50,11 @@ export function CurrentDietSession({
                 : "bg-mirai-surface-muted text-mirai-text-secondary"
             }`}
           >
-            {inSession ? "登録会期・期間内" : closedSession ? "過去の掲載会期" : "情報準備中"}
+            {inSession
+              ? "登録会期・期間内"
+              : closedSession
+                ? "過去の掲載会期"
+                : "情報準備中"}
           </span>
           {inSession && (
             <span className="text-[15px] font-bold text-mirai-brand-teal-deep md:ml-auto">

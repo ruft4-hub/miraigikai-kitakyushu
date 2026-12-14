@@ -11,10 +11,13 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
   type TestUser,
 } from "./utils";
+import { createPublishedReportFixtures } from "./published-report-fixtures";
+
+const publishedReports = createPublishedReportFixtures();
+afterAll(() => publishedReports.cleanupSessions());
 
 /**
  * トピック2階層の統合テスト。
@@ -85,7 +88,7 @@ describe("トピック2階層 統合テスト", () => {
 
   beforeAll(async () => {
     testUser = await createTestUser();
-    const bill = await createTestBill();
+    const bill = await publishedReports.createBill();
     billId = bill.id;
     const { data: config, error } = await adminClient
       .from("interview_configs")

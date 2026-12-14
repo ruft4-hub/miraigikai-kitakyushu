@@ -17,11 +17,10 @@ export async function runSingleContentRichnessAction(
   billId: string,
   sessionId: string
 ): Promise<SingleContentRichnessResult> {
-
   if (!PAID_AI_ENABLED) {
     return {
       success: false,
-      error: "AI機能は現在無効です。"
+      error: "AI機能は現在無効です。",
     };
   }
 

@@ -18,7 +18,6 @@ export function DesktopMenuActionButtons() {
       >
         みらい議会とは
       </LinkButton>
-
     </div>
   );
 }

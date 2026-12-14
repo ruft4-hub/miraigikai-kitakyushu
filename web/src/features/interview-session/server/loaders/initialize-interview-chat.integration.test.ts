@@ -9,10 +9,22 @@ import {
   createTestUser,
   type TestUser,
 } from "@test-utils/utils";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateMock } from "@/test-utils/mock-language-model";
 import type { GetUserFn } from "../utils/verify-session-ownership";
 import { initializeInterviewChat } from "./initialize-interview-chat";
+
+const policy = vi.hoisted(() => ({ exerciseSessionFlow: false }));
+
+vi.mock("@/lib/ai/paid-ai-enabled", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/ai/paid-ai-enabled")>();
+  return {
+    get PAID_AI_ENABLED() {
+      return policy.exerciseSessionFlow || actual.PAID_AI_ENABLED;
+    },
+  };
+});
 
 function createGetUser(userId: string): GetUserFn {
   return async () => ({
@@ -38,7 +50,16 @@ const expectedResponse = JSON.stringify({
   next_stage: "chat",
 });
 
-describe("initializeInterviewChat 統合テスト", () => {
+it("北九州市版ではAI停止時に利用者取得前に拒否する", async () => {
+  const getUser = vi.fn(createGetUser("test-user"));
+
+  await expect(
+    initializeInterviewChat("test-bill", "test-config", { getUser })
+  ).rejects.toThrow("AI機能は現在無効です。");
+  expect(getUser).not.toHaveBeenCalled();
+});
+
+describe("initializeInterviewChat セッション処理（ポリシーとモデルをモック）", () => {
   let testUser: TestUser;
   let sessionId: string;
   let billId: string;
@@ -46,6 +67,7 @@ describe("initializeInterviewChat 統合テスト", () => {
   let councilSessionId: string;
 
   beforeEach(async () => {
+    policy.exerciseSessionFlow = true;
     testUser = await createTestUser();
     const data = await createTestInterviewData(testUser.id);
     sessionId = data.session.id;
@@ -84,6 +106,7 @@ describe("initializeInterviewChat 統合テスト", () => {
   });
 
   afterEach(async () => {
+    policy.exerciseSessionFlow = false;
     await cleanupTestBill(billId);
     if (councilSessionId) {
       await cleanupTestDietSession(councilSessionId);
@@ -108,6 +131,7 @@ describe("initializeInterviewChat 統合テスト", () => {
     await expect(
       initializeInterviewChat(billId, interviewConfigId, {
         getUser: createGetUser(testUser.id),
+        model: createGenerateMock(llmResponse),
       })
     ).rejects.toThrow("Interview config is not available");
   });
@@ -118,6 +142,7 @@ describe("initializeInterviewChat 統合テスト", () => {
 
     const result = await initializeInterviewChat(billId, interviewConfigId, {
       getUser: createGetUser(testUser.id),
+      model: createGenerateMock(llmResponse),
     });
 
     expect(result.session.id).toBe(sessionId);
