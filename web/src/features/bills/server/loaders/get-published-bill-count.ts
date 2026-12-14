@@ -16,14 +16,14 @@ export async function getPublishedBillCount(
   difficultyLevel: DifficultyLevelEnum
 ): Promise<number> {
   try {
-    return await _getCachedPublishedBillCount(dietSessionId, difficultyLevel);
+    return await getCachedPublishedBillCount(dietSessionId, difficultyLevel);
   } catch (error) {
     console.error(error);
     return 0;
   }
 }
 
-const _getCachedPublishedBillCount = unstable_cache(
+export const getCachedPublishedBillCount = unstable_cache(
   async (
     dietSessionId: string,
     difficultyLevel: DifficultyLevelEnum

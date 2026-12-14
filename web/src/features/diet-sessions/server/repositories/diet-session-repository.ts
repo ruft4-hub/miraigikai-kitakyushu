@@ -155,3 +155,19 @@ export async function findDietSessionsBefore(
   // クエリで除外済みだが、slug を non-null に型で絞るために filter する
   return data.filter((s): s is SluggedDietSession => s.slug !== null);
 }
+
+/** 公開一覧用。slugの規則はAdminのvalidateSlugと合わせる。 */
+export async function findLinkableDietSessions() {
+  const { data, error } = await createAdminClient()
+    .from("diet_sessions")
+    .select("id,name,slug,start_date,end_date,session_type,is_sample")
+    .in("is_sample", getVisibleSampleFlags())
+    .not("slug", "is", null)
+    .order("start_date", { ascending: false })
+    .order("slug", { ascending: true });
+  if (error) throw error;
+  return data.filter(
+    (session): session is typeof session & { slug: string } =>
+      session.slug !== null && /^[a-z0-9-]+$/.test(session.slug)
+  );
+}

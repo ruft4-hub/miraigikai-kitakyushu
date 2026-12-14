@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CompactBillCard } from "@/features/bills/client/components/bill-list/compact-bill-card";
-import type { BillWithContent } from "@/features/bills/shared/types";
+import type { SessionBillCard } from "@/features/bills/shared/types";
 import {
   BILL_STATUS_GROUP_LABELS,
   BILL_STATUS_GROUPS,
@@ -16,7 +16,7 @@ import {
 import { routes } from "@/lib/routes";
 
 type Props = {
-  bills: BillWithContent[];
+  bills: SessionBillCard[];
 };
 
 export function BillListWithStatusFilter({ bills }: Props) {
