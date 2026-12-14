@@ -1,13 +1,16 @@
 import {
   adminClient,
   cleanupTestBill,
-  createTestBill,
+  type createTestBill,
 } from "@test-utils/utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type SubmitArticleReportDeps,
   submitArticleReportCore,
 } from "./submit-article-report-core";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 describe("submitArticleReportCore 統合テスト", () => {
   const billIds: string[] = [];
@@ -33,7 +36,7 @@ describe("submitArticleReportCore 統合テスト", () => {
   async function createBill(
     overrides: Parameters<typeof createTestBill>[0] = {}
   ) {
-    const bill = await createTestBill({
+    const bill = await createPublicBill({
       publish_status: "published",
       article_kind: "ai_generated",
       ...overrides,

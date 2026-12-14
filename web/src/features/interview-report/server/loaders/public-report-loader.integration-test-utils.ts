@@ -2,11 +2,13 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestBillContent,
   createTestUser,
   type TestUser,
 } from "@test-utils/utils";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 export type PublicReportLoaderContext = {
   user: TestUser;
@@ -33,7 +35,7 @@ export async function createPublicReportLoaderContext(
   billContentTitle = "議案タイトル"
 ): Promise<PublicReportLoaderContext> {
   const user = await createTestUser();
-  const bill = await createTestBill();
+  const bill = await createPublicBill();
 
   try {
     await createTestBillContent(bill.id, { title: billContentTitle });

@@ -3,12 +3,14 @@ import {
   adminClient,
   cleanupTestBill,
   cleanupTestUser,
-  createTestBill,
   createTestUser,
   type TestUser,
 } from "@test-utils/utils";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getOpenDataInterviews } from "./get-open-data-interviews";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 // 1ページ内のメッセージ合計が max_rows（1000）を超える件数
 const BULK_MESSAGE_COUNT = 1000;
@@ -25,7 +27,7 @@ describe("getOpenDataInterviews", () => {
 
   beforeAll(async () => {
     testUser = await createTestUser();
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await createPublicBill({ publish_status: "published" });
     billId = bill.id;
 
     const { data: config, error: configError } = await adminClient

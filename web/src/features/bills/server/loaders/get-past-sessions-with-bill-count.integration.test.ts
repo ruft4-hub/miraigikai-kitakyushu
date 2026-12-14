@@ -1,11 +1,13 @@
 import {
   cleanupTestBill,
   cleanupTestDietSession,
-  createTestBill,
   createTestBillContent,
   createTestDietSession,
 } from "@test-utils/utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 // unstable_cache はモジュール初期化時に評価されるため、
 // テストファイル内で vi.mock → 動的インポートの順序を保証する。
@@ -36,7 +38,7 @@ describe("getPastSessionsWithBillCount 統合テスト", () => {
   });
 
   async function createPublishedBill(dietSessionId: string) {
-    const bill = await createTestBill({
+    const bill = await createPublicBill({
       publish_status: "published",
       diet_session_id: dietSessionId,
     });
@@ -46,19 +48,23 @@ describe("getPastSessionsWithBillCount 統合テスト", () => {
 
   it("アクティブな会期より前の会期を公開議案数つきで新しい順に返し、0件の会期は除く", async () => {
     const active = await createTestDietSession({
+      is_sample: false,
       start_date: "2031-01-01",
       end_date: "2031-06-30",
       is_active: true,
     });
     const older = await createTestDietSession({
+      is_sample: false,
       start_date: "2030-01-01",
       end_date: "2030-03-31",
     });
     const newer = await createTestDietSession({
+      is_sample: false,
       start_date: "2030-08-01",
       end_date: "2030-08-05",
     });
     const empty = await createTestDietSession({
+      is_sample: false,
       start_date: "2030-05-01",
       end_date: "2030-05-31",
     });

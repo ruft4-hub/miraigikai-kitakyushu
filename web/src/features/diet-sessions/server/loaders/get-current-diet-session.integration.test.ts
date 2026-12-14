@@ -25,6 +25,7 @@ describe("getCurrentDietSession 統合テスト", () => {
 
   it("Date オブジェクトを渡して該当期間の会期を返す", async () => {
     const session = await createTestDietSession({
+      is_sample: false,
       start_date: "2025-05-01",
       end_date: "2025-10-31",
       is_active: false,
@@ -40,6 +41,7 @@ describe("getCurrentDietSession 統合テスト", () => {
 
   it("範囲外の Date では該当会期を返さない", async () => {
     const session = await createTestDietSession({
+      is_sample: false,
       start_date: "2031-01-01",
       end_date: "2031-06-30",
       is_active: false,

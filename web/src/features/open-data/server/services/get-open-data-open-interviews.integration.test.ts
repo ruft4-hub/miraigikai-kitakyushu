@@ -6,6 +6,9 @@ import {
 } from "@test-utils/utils";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getOpenDataOpenInterviews } from "./get-open-data-open-interviews";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 async function createInterviewConfig(
   billId: string,
@@ -44,7 +47,7 @@ describe("getOpenDataOpenInterviews", () => {
   let hardOnlyBillId: string;
 
   beforeAll(async () => {
-    const newer = await createTestBill({ publish_status: "published" });
+    const newer = await createPublicBill({ publish_status: "published" });
     newerBillId = newer.id;
     await adminClient
       .from("bills")
@@ -67,7 +70,7 @@ describe("getOpenDataOpenInterviews", () => {
       created_at: "2026-10-02T00:00:00+00:00",
     });
 
-    const older = await createTestBill({ publish_status: "published" });
+    const older = await createPublicBill({ publish_status: "published" });
     olderBillId = older.id;
     await createTestBillContent(olderBillId, { difficulty_level: "normal" });
     await createInterviewConfig(olderBillId, {
@@ -75,12 +78,12 @@ describe("getOpenDataOpenInterviews", () => {
     });
 
     // 以下はいずれも受付中ではない
-    const closed = await createTestBill({ publish_status: "published" });
+    const closed = await createPublicBill({ publish_status: "published" });
     closedBillId = closed.id;
     await createTestBillContent(closedBillId, { difficulty_level: "normal" });
     await createInterviewConfig(closedBillId, { status: "closed" });
 
-    const deleted = await createTestBill({ publish_status: "published" });
+    const deleted = await createPublicBill({ publish_status: "published" });
     deletedBillId = deleted.id;
     await createTestBillContent(deletedBillId, { difficulty_level: "normal" });
     await createInterviewConfig(deletedBillId, {
@@ -93,7 +96,7 @@ describe("getOpenDataOpenInterviews", () => {
     await createInterviewConfig(draftBillId);
 
     // 指定難易度のコンテンツが無い議案は、その難易度では返さない
-    const hardOnly = await createTestBill({ publish_status: "published" });
+    const hardOnly = await createPublicBill({ publish_status: "published" });
     hardOnlyBillId = hardOnly.id;
     await createTestBillContent(hardOnlyBillId, { difficulty_level: "hard" });
     await createInterviewConfig(hardOnlyBillId, {

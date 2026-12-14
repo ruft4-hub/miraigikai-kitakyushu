@@ -25,7 +25,7 @@ describe("getDietSessionBySlug 統合テスト", () => {
 
   it("slug で会期を取得できる", async () => {
     const slug = `test-slug-loader-${Date.now()}`;
-    const session = await createTestDietSession({ slug });
+    const session = await createTestDietSession({ is_sample: false, slug });
     sessionIds.push(session.id);
 
     const result = await getDietSessionBySlug(slug);

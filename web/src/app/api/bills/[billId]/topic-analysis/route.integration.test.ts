@@ -12,6 +12,9 @@ import {
 } from "@test-utils/utils";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET } from "./route";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 /** report + interview_opinion を1件作り、opinionId を返す。 */
 async function createOpinion(opts: {
@@ -78,7 +81,7 @@ describe("公開トピック分析 読み取り（web 統合）", () => {
     testUser = await createTestUser();
 
     // 公開版あり: topic に「公開×OK」「非公開」の2意見を割当
-    const bill = await createTestBill();
+    const bill = await createPublicBill();
     publishedBillId = bill.id;
     const { data: config } = await adminClient
       .from("interview_configs")

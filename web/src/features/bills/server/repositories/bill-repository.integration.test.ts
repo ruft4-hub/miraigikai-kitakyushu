@@ -32,6 +32,9 @@ import {
   findTagsByBillIds,
   findVideosByBillId,
 } from "./bill-repository";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 describe("bill-repository 統合テスト", () => {
   const billIds: string[] = [];
@@ -59,7 +62,7 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPublishedBillsWithContents", () => {
     it("公開済み議案を難易度コンテンツ付きで取得できる", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         submitted_date: new Date().toISOString(),
       });
@@ -90,7 +93,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("指定した難易度のコンテンツがない議案は含まれない", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         submitted_date: new Date().toISOString(),
       });
@@ -110,7 +113,7 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPublishedBillById", () => {
     it("公開済み議案を取得できる", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         name: "公開テスト議案",
       });
@@ -349,10 +352,10 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPublishedBillsByDietSession", () => {
     it("国会会期IDに紐づく公開済み議案を取得できる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date().toISOString(),
@@ -372,14 +375,16 @@ describe("bill-repository 統合テスト", () => {
 
     it("別の会期の議案は含まれない", async () => {
       const session1 = await createTestDietSession({
+        is_sample: false,
         slug: `session1-${Date.now()}`,
       });
       const session2 = await createTestDietSession({
+        is_sample: false,
         slug: `session2-${Date.now()}`,
       });
       dietSessionIds.push(session1.id, session2.id);
 
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         diet_session_id: session1.id,
         submitted_date: new Date().toISOString(),
@@ -402,15 +407,15 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPreviousSessionBills", () => {
     it("前回の国会会期の公開済み議案を件数制限ありで取得できる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill1 = await createTestBill({
+      const bill1 = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date(Date.now() - 1000).toISOString(),
       });
-      const bill2 = await createTestBill({
+      const bill2 = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date().toISOString(),
@@ -425,7 +430,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("公開済み議案がない場合は空配列を返す", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
       const result = await findPreviousSessionBills(session.id, "normal", 10);
@@ -440,15 +445,15 @@ describe("bill-repository 統合テスト", () => {
 
   describe("countPublishedBillsByDietSession", () => {
     it("公開済み議案数を正しくカウントできる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill1 = await createTestBill({
+      const bill1 = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date().toISOString(),
       });
-      const bill2 = await createTestBill({
+      const bill2 = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date().toISOString(),
@@ -471,7 +476,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("該当する議案がない場合は0を返す", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
       const count = await countPublishedBillsByDietSession(
@@ -545,7 +550,7 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPublishedBillsForSuggest", () => {
     it("公開済み議案の名称・タイトル・タグ名を取得できる", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       billIds.push(bill.id);
       await createTestBillContent(bill.id, {
         difficulty_level: "normal",
@@ -578,7 +583,7 @@ describe("bill-repository 統合テスト", () => {
 
     // 候補は上位数件で打ち切るため、難易度違いが混ざると候補の中身が変わる。
     it("指定した難易度のコンテンツが無い議案は含まれない", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       billIds.push(bill.id);
       await createTestBillContent(bill.id, { difficulty_level: "hard" });
 
@@ -594,10 +599,10 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findPublishedBillsByTag", () => {
     it("特定タグに紐づく公開済み議案を取得できる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         diet_session_id: session.id,
         submitted_date: new Date().toISOString(),
@@ -621,7 +626,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("dietSessionIdがnullの場合は全会期から取得できる", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         submitted_date: new Date().toISOString(),
       });
@@ -647,10 +652,10 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findFeaturedBillsWithContents", () => {
     it("注目の議案を取得できる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         is_featured: true,
         diet_session_id: session.id,
@@ -672,7 +677,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("is_featured=falseの議案は含まれない", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         is_featured: false,
         submitted_date: new Date().toISOString(),
@@ -687,7 +692,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("dietSessionIdがnullの場合は全会期から取得できる", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         is_featured: true,
         submitted_date: new Date().toISOString(),
@@ -730,7 +735,7 @@ describe("bill-repository 統合テスト", () => {
       billOverrides: Parameters<typeof createTestBill>[0] = {},
       contentOverrides: Parameters<typeof createTestBillContent>[1] = {}
     ) {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         ...billOverrides,
       });
@@ -754,7 +759,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("status=closedの設定しか無い議案は含まれない", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       billIds.push(bill.id);
       await createTestBillContent(bill.id, { difficulty_level: "normal" });
       await createInterviewConfig(bill.id, "closed");
@@ -765,7 +770,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("設定が無い議案は含まれない", async () => {
-      const bill = await createTestBill({ publish_status: "published" });
+      const bill = await createPublicBill({ publish_status: "published" });
       billIds.push(bill.id);
       await createTestBillContent(bill.id, { difficulty_level: "normal" });
 
@@ -819,7 +824,10 @@ describe("bill-repository 統合テスト", () => {
 
     // 会期で絞らないのが仕様。閉会中でも受付中なら案内する。
     it("非アクティブな会期の議案も含まれる", async () => {
-      const session = await createTestDietSession({ is_active: false });
+      const session = await createTestDietSession({
+        is_sample: false,
+        is_active: false,
+      });
       dietSessionIds.push(session.id);
       const bill = await createInterviewOpenBill({
         diet_session_id: session.id,
@@ -880,10 +888,10 @@ describe("bill-repository 統合テスト", () => {
 
   describe("findComingSoonBills", () => {
     it("coming_soon議案を取得できる", async () => {
-      const session = await createTestDietSession();
+      const session = await createTestDietSession({ is_sample: false });
       dietSessionIds.push(session.id);
 
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "coming_soon",
         diet_session_id: session.id,
         name: "近日公開テスト議案",
@@ -902,7 +910,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("dietSessionIdがnullの場合は全会期から取得できる", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "coming_soon",
         name: "全会期近日公開テスト",
       });
@@ -915,7 +923,7 @@ describe("bill-repository 統合テスト", () => {
     });
 
     it("publishedの議案は含まれない", async () => {
-      const bill = await createTestBill({
+      const bill = await createPublicBill({
         publish_status: "published",
         submitted_date: new Date().toISOString(),
       });

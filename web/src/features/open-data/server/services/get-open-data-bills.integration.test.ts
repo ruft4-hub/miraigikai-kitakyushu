@@ -14,6 +14,9 @@ import type { OpenDataBillItem } from "../../shared/types/open-data-bills";
 import { decodeCursor, type OpenDataCursor } from "../../shared/utils/cursor";
 import { getOpenDataBillDetail } from "./get-open-data-bill-detail";
 import { getOpenDataBills } from "./get-open-data-bills";
+import { setupPublicWebBillFixtures } from "@/test-utils/public-web-bill-fixtures";
+
+const createPublicBill = setupPublicWebBillFixtures();
 
 /**
  * 公開議案の一覧・詳細サービスを実DBで検証する。
@@ -28,7 +31,7 @@ describe("getOpenDataBills / getOpenDataBillDetail", () => {
 
   beforeAll(async () => {
     // 新しい方: 賛否・タグ・両難易度コンテンツあり
-    const published = await createTestBill({ publish_status: "published" });
+    const published = await createPublicBill({ publish_status: "published" });
     publishedBillId = published.id;
     await createTestBillContent(publishedBillId, {
       difficulty_level: "normal",
@@ -51,7 +54,9 @@ describe("getOpenDataBills / getOpenDataBillDetail", () => {
     await createTestBillTag(publishedBillId, tagId);
 
     // 古い方: 賛否なし・normalコンテンツのみ
-    const withoutStance = await createTestBill({ publish_status: "published" });
+    const withoutStance = await createPublicBill({
+      publish_status: "published",
+    });
     publishedBillWithoutStanceId = withoutStance.id;
     await createTestBillContent(publishedBillWithoutStanceId, {
       difficulty_level: "normal",
@@ -194,7 +199,7 @@ describe("getOpenDataBillDetail（賛否の予約公開）", () => {
   let billId: string;
 
   beforeAll(async () => {
-    const bill = await createTestBill({ publish_status: "published" });
+    const bill = await createPublicBill({ publish_status: "published" });
     billId = bill.id;
     await createTestBillContent(billId, { difficulty_level: "normal" });
     await createTestMiraiStance(billId, {
