@@ -55,6 +55,30 @@ describe("PastSessionList", () => {
     expect(links[1]).toHaveAttribute("href", "/kokkai/219-rinji/bills");
   });
 
+  it("区分が会期名に含まれるときもリンクと件数を保ち区分の別表示だけを省く", () => {
+    const name = "令和8年9月定例会";
+    render(
+      <PastSessionList
+        sessions={[
+          {
+            session: session({
+              name,
+              session_type: "regular",
+              is_sample: false,
+            }),
+            billCount: 69,
+          },
+        ]}
+      />
+    );
+    expect(
+      screen.queryByText("定例会", { exact: true })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /令和8年9月定例会.*掲載69件/ })
+    ).toHaveAttribute("href", "/kokkai/220-rinji/bills");
+  });
+
   it("定例会とサンプル表示を出す", () => {
     render(
       <PastSessionList

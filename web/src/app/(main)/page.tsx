@@ -1,169 +1,149 @@
+import { ArrowRight } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
-import { BillsByTagSection } from "@/features/bills/server/components/bills-by-tag-section";
-import { CategoryTabs } from "@/features/bills/server/components/category-tabs";
-import { FeaturedBillSection } from "@/features/bills/server/components/featured-bill-section";
+import { CouncilCards } from "@/features/bills/server/components/council-cards";
 import { PastSessionList } from "@/features/bills/server/components/past-session-list";
-import { PreviousSessionSection } from "@/features/bills/server/components/previous-session-section";
+import { getComingSoonBills } from "@/features/bills/server/loaders/get-coming-soon-bills";
+import { getCouncilCards } from "@/features/bills/server/loaders/get-council-cards";
 import { getFeaturedTags } from "@/features/bills/server/loaders/get-featured-tags";
+import { getSessionDirectory } from "@/features/bills/server/loaders/get-session-directory";
 import { getSuggestableBills } from "@/features/bills/server/loaders/get-suggestable-bills";
-import { loadHomeData } from "@/features/bills/server/loaders/load-home-data";
-import type { BillWithContent } from "@/features/bills/shared/types";
-import { chatBillName } from "@/features/bills/shared/utils/chat-bill-name";
-import { pickHomeSections } from "@/features/bills/shared/utils/pick-home-sections";
+import {
+  councilCategories,
+  councilGroups,
+  singleCategoryTags,
+} from "@/features/bills/shared/utils/council-groups";
 import { countTagChipItems } from "@/features/bills/shared/utils/tag-chip-items";
-import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
-import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
-import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
+import { routes } from "@/lib/routes";
 import { getJapanTime } from "@/lib/utils/date";
 
-/** カテゴリタブの「注目」から飛ばす先。 */
-const FEATURED_ANCHOR = "featured";
-
-// 正式な市議会データの登録・検証後に有効化する。
-const ENABLE_COUNCIL_SESSION_DISPLAY = true;
-
 export default async function Home() {
-  const japanTime = getJapanTime();
-  // ゆくゆくタグ機能がマージされたらBFFに統合する
-  const [
-    {
-      billsByTag,
-      featuredBills,
-      comingSoonBills,
-      previousSessionData,
-      sessionDirectory,
-    },
-    currentSession,
-    latestClosedSession,
-    currentDifficulty,
-    suggestableBills,
-    featuredTags,
-  ] = await Promise.all([
-    loadHomeData(),
-    ENABLE_COUNCIL_SESSION_DISPLAY
-      ? getCurrentDietSession(japanTime)
-      : Promise.resolve(null),
-    ENABLE_COUNCIL_SESSION_DISPLAY
-      ? getLatestClosedDietSession(japanTime)
-      : Promise.resolve(null),
-    getDifficultyLevel(),
-    getSuggestableBills(),
-    getFeaturedTags(),
-  ]);
-
-  const inSession = currentSession !== null;
-
-  const { tagGroups, shownBills, featuredBillIds } = pickHomeSections({
-    billsByTag,
-    featuredBills,
-    interviewOpenBills: [],
-    inSession,
-  });
-
-  // モーダルの件数は全会期の公開議案から数える。チップの飛び先が /bills で、
-  // あちらも全会期を数えるため、押す前と後で数字が変わらない。
-  // 候補用に取得済みの配列をそのまま使うので、集計のためのクエリは増えない。
-  const searchTagChips = countTagChipItems(featuredTags, suggestableBills);
-
-  const toBillChatContext = (bill: BillWithContent) => {
-    return {
-      name: chatBillName(bill),
-      summary: bill.bill_content?.summary,
-      tags: bill.tags?.map((tag) => tag.label) || [],
-      isFeatured: featuredBillIds.has(bill.id),
-    };
-  };
-
+  const now = getJapanTime();
+  const [directory, current, level, tags, rawSuggestions, planned] =
+    await Promise.all([
+      getSessionDirectory(),
+      getCurrentDietSession(now).catch(() => {
+        console.error("Failed to load council calendar");
+        return undefined;
+      }),
+      getDifficultyLevel(),
+      getFeaturedTags(),
+      getSuggestableBills(),
+      getComingSoonBills(),
+    ]);
+  const suggestions = rawSuggestions.map((b) => ({
+    ...b,
+    tags: singleCategoryTags(b.tags),
+  }));
+  const latest = directory?.[0];
+  const cards = latest ? await getCouncilCards(latest.session.id, level) : null;
+  const verified = latest && cards?.length === latest.billCount ? cards : null;
+  const groups = councilGroups(tags, verified ?? []);
   return (
     <>
-      {/* 市議会の会期情報セクション */}
-      <CurrentDietSession
-        session={currentSession}
-        closedSession={latestClosedSession}
-        now={japanTime}
-      />
-
-      <Container>
-        {ENABLE_COUNCIL_SESSION_DISPLAY && (
-          <div className="py-6">
-            <PastSessionList sessions={sessionDirectory} />
-          </div>
-        )}
-        <div className="pt-4">
-          {getVisibleSampleFlags().includes(true) && (
-            <p className="mb-4 text-sm text-mirai-text-secondary">
-              開発用サンプルデータの表示が有効になっています。サンプル議案は北九州市議会の実際の議案ではありません。
+      <Container className="pt-24 pb-8 md:pt-6">
+        <h1 className="mb-4 text-balance text-xl font-extrabold leading-snug text-stone-900 sm:text-2xl">
+          <span className="inline-block">北九州市議会を、</span>
+          <span className="inline-block">もっと身近に、</span>
+          <span className="inline-block">もっとわかりやすく。</span>
+        </h1>
+        <section className="space-y-3 rounded-2xl bg-mirai-light-gradient p-4 sm:p-5">
+          <CurrentDietSession session={current} now={now} />
+          {latest ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/15 pt-3">
+              <div>
+                <p className="text-xs font-medium text-stone-600">
+                  最新の掲載会期
+                </p>
+                <h2 className="font-bold">
+                  {latest.session.name}
+                  {latest.session.is_sample ? "（サンプル）" : ""}
+                </h2>
+              </div>
+              <Link
+                href={routes.kokkaiSessionBills(latest.session.slug) as Route}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-accent px-4 text-sm font-bold text-white hover:underline"
+              >
+                全{latest.billCount}議案を見る
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </div>
+          ) : (
+            <p>
+              {directory
+                ? "現在、表示できる会期はありません。"
+                : "会期一覧を読み込めませんでした。時間をおいて再度ご確認ください。"}
             </p>
           )}
-          <CategoryTabs
-            billsByTag={billsByTag}
-            featuredAnchor={inSession ? FEATURED_ANCHOR : undefined}
+        </section>
+        {verified && (
+          <nav aria-label="カテゴリー別の議案" className="mt-5">
+            <h2 className="mb-2 text-base font-bold">カテゴリーから探す</h2>
+            <div className="flex flex-wrap gap-2">
+              {verified.some((b) => b.featured) && (
+                <a
+                  href="#featured"
+                  className="flex min-h-10 items-center rounded-full bg-amber-300 px-3 text-sm font-bold text-stone-900"
+                >
+                  注目
+                </a>
+              )}
+              <div className="council-grid w-full">
+                {groups.map(({ tag, bills }) => (
+                  <a
+                    key={tag.id}
+                    href={`#category-${tag.id}`}
+                    className="rounded-full border border-amber-300 bg-white font-bold text-stone-900 hover:bg-amber-100"
+                  >
+                    <span>{tag.label}</span>
+                    <span className="text-xs text-primary-accent">
+                      {bills.length}件
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-stone-600">
+              最新の掲載会期の議案を、主な目的ごとに分類しています。
+            </p>
+          </nav>
+        )}
+        <div className="my-5">
+          <BillSearchOverlay
+            tags={countTagChipItems(councilCategories(tags), suggestions)}
+            bills={suggestions}
           />
         </div>
-        {/* 検索の入口。キーワードとテーマの両方をモーダルに並べる */}
-        <div className="flex justify-end pt-2">
-          <BillSearchOverlay tags={searchTagChips} bills={suggestableBills} />
+        {verified ? (
+          <CouncilCards bills={verified} tags={tags} />
+        ) : (
+          latest && (
+            <p>
+              議案を読み込めませんでした。上の会期リンクからご確認ください。
+            </p>
+          )
+        )}
+        <div className="mt-6">
+          <ComingSoonSection bills={planned} />
         </div>
       </Container>
-
-      {/* 議案一覧セクション */}
-      <Container className="">
-        <div className="py-10">
-          <main className="flex flex-col gap-16">
-            {/*
-              注目の法案は会期中だけ出す。閉会中に「注目」を掲げても、審議が
-              動いていない期間の情報を強調することになる。
-              なお getFeaturedBills はアクティブ会期が無いと全件スコープに
-              落ちるので、データ側だけでは空にならない。
-            */}
-            {inSession && (
-              <section id={FEATURED_ANCHOR}>
-                <FeaturedBillSection bills={featuredBills} />
-              </section>
-            )}
-
-            {/* タグ別議案一覧セクション（タグに紐づく議案を全件出す） */}
-            <BillsByTagSection billsByTag={tagGroups} />
-
-            {/* Coming soonセクション */}
-            <ComingSoonSection bills={comingSoonBills} />
-          </main>
-        </div>
-      </Container>
-
-      {/* 過去の市議会会期セクション（Archive） */}
-      {ENABLE_COUNCIL_SESSION_DISPLAY && previousSessionData && (
-        <div className="bg-mirai-surface-muted py-10">
-          <Container>
-            <PreviousSessionSection
-              session={previousSessionData.session}
-              bills={previousSessionData.bills}
-              totalBillCount={previousSessionData.totalBillCount}
-            />
-          </Container>
-        </div>
+      {directory && directory.length > 1 && (
+        <Container className="bg-mirai-surface-muted py-7">
+          <PastSessionList sessions={directory.slice(1)} heading="過去の議案" />
+        </Container>
       )}
-
       <Container>
-        {/* みらい議会とは セクション */}
         <About />
-
-        {/* 免責事項 */}
         <BillDisclaimer />
       </Container>
-
-      {/* チャット機能 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={shownBills.map(toBillChatContext)}
-      />
     </>
   );
 }

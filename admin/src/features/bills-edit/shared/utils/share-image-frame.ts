@@ -11,7 +11,7 @@ export const SHARE_IMAGE_FRAME = {
 } as const;
 
 export const SHARE_IMAGE_TAB = {
-  left: 1443,
+  left: 1287,
   bottom: 147,
   bottomLeftRadius: 40,
 } as const;
@@ -23,8 +23,8 @@ export const SHARE_IMAGE_LOGO = {
   height: 241,
 } as const;
 
-const GRADIENT_FROM = "#64D8C6";
-const GRADIENT_TO = "#BCECD3";
+const GRADIENT_FROM = "#DCA51D";
+const GRADIENT_TO = "#F4D675";
 
 function gradient(id: string, x1: number, y1: number, x2: number, y2: number) {
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${GRADIENT_FROM}"/><stop offset="1" stop-color="${GRADIENT_TO}"/></linearGradient>`;

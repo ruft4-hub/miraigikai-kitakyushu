@@ -52,7 +52,7 @@ export async function BillDetailHeader({
           />
         </div>
       ) : (
-        <div className="w-full h-20 bg-white-100" />
+        <div className="w-full h-20 bg-white-100 md:hidden" />
       )}
 
       <div className="px-4 pt-8 mb-3">

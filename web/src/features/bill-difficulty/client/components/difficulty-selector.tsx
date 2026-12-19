@@ -69,12 +69,17 @@ export function DifficultySelector({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm font-bold" style={labelStyle}>
+    <div className="flex min-h-11 items-center gap-1.5 sm:gap-2">
+      <label
+        htmlFor={`${uniqueId}-difficulty-toggle`}
+        className="flex min-h-11 cursor-pointer items-center whitespace-nowrap text-sm font-bold"
+        style={labelStyle}
+      >
         <span className="hidden md:inline-block">説明をもっと</span>
         詳しく
-      </span>
+      </label>
       <Switch
+        className="relative data-[state=checked]:bg-primary-accent after:absolute after:-inset-y-2.5 after:inset-x-0"
         id={`${uniqueId}-difficulty-toggle`}
         checked={selectedLevel === "hard"}
         onCheckedChange={handleToggle}

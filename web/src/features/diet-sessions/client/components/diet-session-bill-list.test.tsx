@@ -27,6 +27,24 @@ const session: DietSession = {
 };
 
 describe("DietSessionBillList", () => {
+  it.each([
+    ["regular", "令和8年9月定例会"],
+    ["extraordinary", "令和8年12月臨時会"],
+  ] as const)("会期名に区分が含まれるときは重複させない: %s", (session_type, name) => {
+    render(
+      <DietSessionBillList
+        session={{ ...session, name, session_type }}
+        bills={[]}
+      />
+    );
+    expect(screen.queryByText(/会期区分：/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "過去の議案" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(name)).toBeInTheDocument();
+    expect(screen.getByText("掲載0件")).toBeInTheDocument();
+  });
+
   it("定例会とサンプル注意書きを表示する", () => {
     render(<DietSessionBillList session={session} bills={[]} />);
     expect(screen.getByText("会期区分：定例会")).toBeInTheDocument();

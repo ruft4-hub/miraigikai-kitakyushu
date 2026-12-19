@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
-import Image from "next/image";
 import type { SessionBillCard } from "@/features/bills/shared/types";
+import { additionalSessionType } from "@/features/diet-sessions/shared/utils/session-type-label";
 import type { DietSession } from "../../shared/types";
 import { formatSessionPeriod } from "../../shared/utils/format-session-period";
 import { BillListWithStatusFilter } from "./bill-list-with-status-filter";
@@ -31,41 +31,28 @@ export function DietSessionBillList({ session, bills }: Props) {
     return null;
   })();
 
+  const typeLabel = additionalSessionType(session);
   const sessionDescription = formatSessionPeriod(
     session.start_date,
     session.end_date
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Archiveヘッダー */}
+    <div className="flex flex-col gap-5">
+      <h1 className="text-2xl font-bold text-primary-accent">過去の議案</h1>
       <div className="flex flex-col gap-1">
-        <h1>
-          <Image
-            src="/icons/archive-typography.svg"
-            alt="Archive"
-            width={156}
-            height={36}
-            priority
-          />
-        </h1>
-        <p className="text-sm font-bold text-primary-accent">
-          会期ごとの掲載議案
-        </p>
-      </div>
-
-      {/* セクションヘッダー */}
-      <div className="flex flex-col gap-0.5">
-        <h2 className="text-[22px] font-bold text-black leading-[1.48] flex items-center gap-4">
-          {session.name}の掲載議案
-          <span>{bills.length}件</span>
+        <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xl font-bold leading-snug text-black">
+          <span>{session.name}</span>
+          <span className="shrink-0 whitespace-nowrap text-base">
+            掲載{bills.length}件
+          </span>
         </h2>
         <p className="text-xs font-medium text-mirai-text">
           {sessionDescription}
         </p>
-        {session.session_type && (
+        {typeLabel && (
           <p className="text-sm font-medium text-mirai-text">
-            会期区分：{session.session_type === "regular" ? "定例会" : "臨時会"}
+            会期区分：{typeLabel}
           </p>
         )}
         {session.is_sample && (

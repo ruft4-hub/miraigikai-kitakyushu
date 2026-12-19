@@ -43,8 +43,7 @@ export async function findCurrentDietSession(
     .maybeSingle();
 
   if (error) {
-    console.error("Failed to fetch current diet session:", error);
-    return null;
+    throw error;
   }
 
   return data;

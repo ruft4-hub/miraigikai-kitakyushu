@@ -65,7 +65,7 @@ export function BillSearchOverlay({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-bold text-mirai-brand-teal-hover hover:underline">
+      <DialogTrigger className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/30 bg-mirai-gradient px-4 text-base font-bold text-mirai-text shadow-sm hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2">
         <Search className="h-4 w-4" aria-hidden />
         議案を検索する
         <ChevronRight className="h-4 w-4" aria-hidden />
@@ -172,7 +172,7 @@ export function BillSearchOverlay({
             <p className="text-[13px] font-bold text-mirai-text-secondary">
               テーマから探す
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="council-grid">
               {tags.map((tag) => (
                 <TagChipLink
                   key={tag.id}

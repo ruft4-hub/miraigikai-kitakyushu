@@ -44,7 +44,7 @@ function findBillNameElement(
   const element = node as ReactElement<StyledElementProps>;
   if (
     element.props.children === text &&
-    element.props.style?.color === "#0f8472"
+    element.props.style?.color === "#795509"
   ) {
     return element;
   }

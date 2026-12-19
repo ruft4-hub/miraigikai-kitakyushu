@@ -1,82 +1,45 @@
-import { Container } from "@/components/layouts/container";
 import { Progress } from "@/components/ui/progress";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { DietSession } from "../../shared/types";
+import {
+  councilCalendar,
+  scheduleUrl,
+} from "../../shared/utils/council-calendar";
 import { calculateSessionProgress } from "../../shared/utils/session-progress";
 
-type CurrentDietSessionProps = {
-  session: DietSession | null;
-  /** 直近で閉会した会期。閉会中に「終了しました」を出すために使う。 */
-  closedSession: DietSession | null;
-  /** 進行率の基準時刻。呼び出し側が日本時刻を渡す。 */
-  now: Date;
-};
-
-/**
- * 市議会の会期状況カード。
- *
- * 会期中は進行バーと残り日数を出す。パーセンテージだけだと寄付の目標額のように
- * 読まれるため、開会日と閉会予定日を併記する。
- * 閉会中はバーを出さず、どの会期が終わったのかをテキストで示す。
- */
 export function CurrentDietSession({
   session,
-  closedSession,
   now,
-}: CurrentDietSessionProps) {
-  const inSession = session !== null;
-
-  // ヒーローを外したのでこのカードが最上部に来る。ヘッダーは fixed で
-  // main-layout の上余白は md 以上にしか効かないため、モバイルでは
-  // ここで余白を確保する（パンくずを持つページと同じ規約）。
+}: {
+  session: DietSession | null | undefined;
+  now: Date;
+}) {
+  const day = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  const info = councilCalendar(day, session);
   return (
-    <Container className="pt-24 md:pt-5">
-      <div className="flex flex-col gap-6 rounded-2xl bg-mirai-light-gradient px-5 py-5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span
-            className={`h-2 w-2 shrink-0 rounded-full ${
-              inSession ? "bg-mirai-brand-teal" : "bg-mirai-border-light"
-            }`}
-            aria-hidden
-          />
-          <span className="whitespace-nowrap text-xl font-bold">
-            北九州市議会
-          </span>
-          {/* 会期中は状態そのものを目立たせ、閉会中は落ち着かせる。 */}
-          <span
-            className={`rounded-full px-3.5 py-1 text-[15px] font-bold ${
-              inSession
-                ? "bg-mirai-gradient text-mirai-text"
-                : "bg-mirai-surface-muted text-mirai-text-secondary"
-            }`}
-          >
-            {inSession
-              ? "登録会期・期間内"
-              : closedSession
-                ? "過去の掲載会期"
-                : "情報準備中"}
-          </span>
-          {inSession && (
-            <span className="text-[15px] font-bold text-mirai-brand-teal-deep md:ml-auto">
-              {session.name}
-            </span>
-          )}
-        </div>
-
-        {inSession && <SessionProgressBar session={session} now={now} />}
-        {!inSession && closedSession && (
-          <ClosedSessionSummary session={closedSession} />
-        )}
-        {!inSession && !closedSession && (
-          <p className="text-sm text-mirai-text-secondary">
-            本サイトへの会期情報の掲載を準備しています。
-          </p>
-        )}
-        <p className="text-xs leading-relaxed text-mirai-text-secondary">
-          本サイトに登録された会期情報に基づく表示です。最新の会期や開催状況は、北九州市議会の公式情報をご確認ください。
-        </p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2 font-bold">
+        <span className="text-sm">本日は</span>
+        <strong className="rounded-full border border-amber-300 bg-white px-3 py-1 text-base text-primary-accent">
+          {info.status}
+        </strong>
+        {info.session && <span>{info.session.name}</span>}
+        <a
+          className="ml-auto text-xs font-medium text-primary-accent underline underline-offset-4"
+          href={scheduleUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          公式日程を確認
+        </a>
       </div>
-    </Container>
+      {info.notice && <p className="text-sm">{info.notice}</p>}
+      {info.session && <SessionProgressBar session={info.session} now={now} />}
+    </div>
   );
 }
 
@@ -91,7 +54,7 @@ function SessionProgressBar({
 
   return (
     <div className="-mt-1.5 flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-[13px] font-bold text-mirai-text-secondary">
           会期の進行
         </span>
@@ -117,7 +80,7 @@ function SessionProgressBar({
       />
 
       {/* パーセンテージ単独だと目標額のように読まれるので、日付を両端に置く。 */}
-      <div className="flex items-baseline justify-between gap-2 text-xs font-bold text-mirai-text-secondary">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-bold text-mirai-text-secondary">
         <span className="whitespace-nowrap">
           {formatDateWithDots(session.start_date)} 開会
         </span>
@@ -125,25 +88,6 @@ function SessionProgressBar({
           {formatDateWithDots(session.end_date)} 閉会予定
         </span>
       </div>
-    </div>
-  );
-}
-
-function ClosedSessionSummary({ session }: { session: DietSession }) {
-  return (
-    <div className="-mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-      <span className="text-[15px] font-bold text-mirai-brand-teal-deep">
-        {session.name}
-      </span>
-      {/*
-        区切りの記号は置かない。折り返すと行頭に残って意味を持たない記号に
-        なる。折り返すかは画面幅ではなく会期名の長さで決まるので、
-        ブレークポイントで出し分けても防げない。間隔で区切りを表す。
-      */}
-      <span className="whitespace-nowrap text-[13px] font-bold text-mirai-text-secondary">
-        {formatDateWithDots(session.start_date)} -{" "}
-        {formatDateWithDots(session.end_date)}
-      </span>
     </div>
   );
 }
