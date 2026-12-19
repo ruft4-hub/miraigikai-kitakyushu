@@ -37,7 +37,7 @@ export default async function DietSessionBillsPage({ params }: Props) {
 
   return (
     <div className="bg-mirai-surface-muted">
-      <Container className="py-8">
+      <Container className="pt-24 pb-8 md:pt-8">
         <DietSessionBillList session={session} bills={bills} />
       </Container>
 

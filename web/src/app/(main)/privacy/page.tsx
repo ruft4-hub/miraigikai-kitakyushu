@@ -5,6 +5,7 @@ import {
   LegalParagraph,
   LegalSectionTitle,
 } from "@/components/layouts/legal-page-layout";
+import { EXTERNAL_LINKS } from "@/config/external-links";
 
 export const metadata: Metadata = {
   title: "プライバシーポリシー | みらい議会＠北九州市",
@@ -96,11 +97,16 @@ export default function PrivacyPage() {
       <section className="space-y-4">
         <LegalSectionTitle>8. お問い合わせ</LegalSectionTitle>
         <LegalParagraph>
-          本サイトの掲載情報、運営および個人情報の取り扱いに関するお問い合わせは、以下のメールアドレスまでご連絡ください。
+          本サイトの掲載情報、運営および個人情報の取り扱いに関するお問い合わせは、以下のフォームからご連絡ください。
         </LegalParagraph>
         <LegalParagraph>
-          <a href="mailto:enes878274@gmail.com" className="underline">
-            enes878274@gmail.com
+          <a
+            href={EXTERNAL_LINKS.REPORT}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            お問い合わせ（Googleフォーム）↗
           </a>
         </LegalParagraph>
         <LegalParagraph>

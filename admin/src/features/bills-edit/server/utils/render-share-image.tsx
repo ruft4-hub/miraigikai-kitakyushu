@@ -36,7 +36,7 @@ const PHOTO_FETCH_TIMEOUT_MS = 5000;
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const PHOTO_CONTENT_TYPES = ["image/jpeg", "image/png"];
 const OVERLAY_OPACITY = 0.4;
-const FALLBACK_BACKGROUND = "#C8C8C8";
+const FALLBACK_BACKGROUND = "#594314";
 const TEXT_COLOR = "#1F2937";
 const FONT_WEIGHT = 700;
 
@@ -139,13 +139,13 @@ export async function renderShareImage(params: {
           justifyContent: "center",
           paddingLeft: 6,
           paddingBottom: 4,
-          fontSize: 46,
+          fontSize: 38,
           fontWeight: FONT_WEIGHT,
           color: TEXT_COLOR,
           letterSpacing: "0.08em",
         }}
       >
-        みらい議会
+        みらい議会＠北九州市
       </div>
       <div
         style={{
@@ -174,7 +174,7 @@ export async function renderShareImage(params: {
       {logo && (
         // biome-ignore lint/performance/noImgElement: Satori は img のみ対応
         <img
-          alt="チームみらいロゴ"
+          alt="みらい議会＠北九州市ロゴ"
           src={logo}
           width={logoBox.width}
           height={logoBox.height}

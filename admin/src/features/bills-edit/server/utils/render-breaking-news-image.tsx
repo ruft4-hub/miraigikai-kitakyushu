@@ -42,8 +42,8 @@ const TODO_COLOR = "#D2D2D2";
 const TODO_LABEL_COLOR = "#B0B0B0";
 // 成立・可決はティール、否決・廃案は濃いグレー。赤は党の賛否の印象が出るので使わない
 const POSITIVE_COLOR = "#0F8472";
-const GRADIENT = "linear-gradient(90deg, #64D8C6, #BCECD3)";
-const FOOTER_TEXT = "法案の中身は、みらい議会でやさしく解説しています";
+const GRADIENT = "linear-gradient(90deg, #DCA51D, #F4D675)";
+const FOOTER_TEXT = "みらい議会＠北九州市で詳しく見る";
 // みらい議会の賛否バッジ(web の stance-styles.ts と globals.css)と同じ色
 const STANCE_COLORS: Record<
   BreakingNewsStance["tone"],
@@ -217,12 +217,12 @@ export async function renderBreakingNewsImage(params: {
           justifyContent: "center",
           paddingLeft: 6,
           paddingBottom: 4,
-          fontSize: 46,
+          fontSize: 38,
           fontWeight: BOLD,
           letterSpacing: "0.08em",
         }}
       >
-        みらい議会
+        みらい議会＠北九州市
       </div>
 
       <div
@@ -388,7 +388,7 @@ export async function renderBreakingNewsImage(params: {
 
       {/* biome-ignore lint/performance/noImgElement: Satori は img のみ対応 */}
       <img
-        alt="チームみらいロゴ"
+        alt="みらい議会＠北九州市ロゴ"
         src={assets.logo}
         width={logoBox.width}
         height={logoBox.height}

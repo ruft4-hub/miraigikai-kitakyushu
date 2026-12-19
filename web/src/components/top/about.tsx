@@ -1,54 +1,46 @@
-import Image from "next/image";
 import { EXTERNAL_LINKS } from "@/config/external-links";
-import { LinkButton } from "./link-button";
 
 export function About() {
   return (
-    <div className="py-10">
-      <div className="flex flex-col gap-4">
-        {/* ヘッダー */}
-        <div className="flex flex-col gap-4">
-          <h2>
-            <Image
-              src="/icons/about-typography.svg"
-              alt="About"
-              width={143}
-              height={36}
-              priority
-            />
-          </h2>
-          <p className="text-sm font-bold text-primary-accent">
-            みらい議会＠北九州市とは
-          </p>
-        </div>
-
-        {/* コンテンツ */}
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <h3 className="text-2xl font-bold leading-[43.2px]">
-              北九州市議会での議論を
-              <br />
-              できる限りわかりやすく
-            </h3>
-            <p className="text-[15px] leading-[28px] text-black">
-              みらい議会＠北九州市は、北九州市議会の議案や審議について、公開資料を基にわかりやすく伝える自主制作サイトです。認識・理解・思考・判断というプロセスを大切にし、市民が自ら考え、判断するための情報を提供します。答えを与えるのではなく、考えるためのヒントを提供し、判断するための余白を残すことを目指します。
-            </p>
-          </div>
-
-          {/* もっと詳しく知るボタン */}
-          <LinkButton
-            href={EXTERNAL_LINKS.ABOUT_NOTE}
-            icon={{
-              src: "/icons/note-icon.png",
-              alt: "note",
-              width: 25,
-              height: 25,
-            }}
-          >
-            本家みらい議会の紹介（外部サイト）
-          </LinkButton>
-        </div>
+    <section id="about" className="space-y-5 py-9 leading-relaxed">
+      <h2 className="text-2xl font-bold text-primary-accent">
+        このサイトについて
+      </h2>
+      <h3 className="text-xl font-bold">みらい議会＠北九州市とは</h3>
+      <p className="text-lg font-bold">
+        北九州市議会を、もっと身近に、もっとわかりやすく。
+      </p>
+      <p>
+        みらい議会＠北九州市は、北九州市議会に提出された議案や議決結果を、市民の皆さまにわかりやすく伝えるサイトです。
+      </p>
+      <p>
+        議案の内容や背景をわかりやすく伝え、市民一人ひとりが自分自身で考え、判断するきっかけを提供することを目指しています。
+      </p>
+      <p>
+        チームみらいが開発したオープンソースソフトウェア「みらい議会」を活用しています。
+      </p>
+      <div className="flex flex-col items-start gap-3 text-sm font-bold text-primary-accent underline underline-offset-4">
+        <a href={EXTERNAL_LINKS.TEAM_MIRAI_ABOUT}>「チームみらい」について ↗</a>
+        <a href="https://gikai.team-mir.ai/">
+          本家「みらい議会」（国会版）を見に行く ↗
+        </a>
       </div>
-    </div>
+      <div className="space-y-3 rounded-xl border border-amber-200 bg-white p-4 text-sm">
+        <p>
+          個人が自主的に開発・運営する非公式サイトです。チームみらい、北九州市および北九州市議会の公式サイトではありません。
+        </p>
+        <p>
+          <strong>運営者</strong>　ルフト（みらい議会＠北九州市 運営者）
+        </p>
+        <a
+          href={EXTERNAL_LINKS.REPORT}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block font-bold text-primary-accent underline"
+        >
+          運営者に問い合わせる（Googleフォーム）↗
+        </a>
+      </div>
+    </section>
   );
 }

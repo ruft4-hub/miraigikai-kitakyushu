@@ -26,6 +26,10 @@ import {
   filterByStatusGroup,
 } from "../../shared/utils/bill-status-group";
 import { chatBillName } from "../../shared/utils/chat-bill-name";
+import {
+  councilCategories,
+  singleCategoryTags,
+} from "../../shared/utils/council-groups";
 import { filterBills } from "../../shared/utils/filter-bills";
 import {
   type BillsListParams,
@@ -34,9 +38,8 @@ import {
   parseBillsListParams,
 } from "../../shared/utils/parse-bills-list-params";
 import { sortBills } from "../../shared/utils/sort-bills";
-import { splitIntoRows } from "../../shared/utils/split-into-rows";
 import { countTagChipItems } from "../../shared/utils/tag-chip-items";
-import { tagChipRowCount } from "../../shared/utils/tag-chip-row-count";
+
 import { getBillsWithReportCounts } from "../loaders/get-bills-with-report-counts";
 import { getFeaturedTags } from "../loaders/get-featured-tags";
 
@@ -52,7 +55,7 @@ export async function BillsListPage({
   searchParams: BillsListSearchParams;
 }) {
   const params = parseBillsListParams(searchParams);
-  const [allBills, featuredTags, currentDifficulty] = await Promise.all([
+  const [rawBills, featuredTags, currentDifficulty] = await Promise.all([
     getBillsWithReportCounts(),
     getFeaturedTags(),
     getDifficultyLevel(),
@@ -60,6 +63,10 @@ export async function BillsListPage({
 
   // タグ以外の絞り込みを先に適用し、そこからタグ絞り込みを派生させる。
   // 同じキーワード検索を2度走らせずに、タブとチップの母集合を作れる。
+  const allBills = rawBills.map((b) => ({
+    ...b,
+    tags: singleCategoryTags(b.tags),
+  }));
   const withoutTag = filterBills(allBills, { ...params, tagId: null });
   const scoped = params.tagId
     ? withoutTag.filter((bill) =>
@@ -75,16 +82,13 @@ export async function BillsListPage({
   // タグの件数は、タグ以外の絞り込みを適用した母集合から数える。タグ自身を
   // 母集合に含めると、選択中のタグ以外がすべて0件になる。
   const forTagCounts = filterByStatusGroup(withoutTag, params.status);
-  const tags = countTagChipItems(featuredTags, forTagCounts, params.tagId);
-  const tagChips = [
-    { id: "all", label: "すべて", tagId: null, count: forTagCounts.length },
-    ...tags.map((tag) => ({
-      id: tag.id,
-      label: tag.label,
-      tagId: tag.id,
-      count: tag.count,
-    })),
-  ];
+  const tags = countTagChipItems(councilCategories(featuredTags), forTagCounts);
+  const tagChips = tags.map((tag) => ({
+    id: tag.id,
+    label: tag.label,
+    tagId: tag.id,
+    count: tag.count,
+  }));
   // typedRoutes はクエリ付きのテンプレート文字列を推論できないため、
   // リンク生成をここに集約してキャストも1箇所に閉じる。
   const href = (patch: Partial<BillsListParams>) =>
@@ -150,37 +154,27 @@ export async function BillsListPage({
           <h2 className="mb-2 text-[13px] font-bold text-mirai-text-secondary">
             カテゴリ
           </h2>
-          {/*
-          タグは本番で18件あり、折り返すと縦に伸びて一覧が押し下がる。
-          多いときは2行に詰めて横スクロールさせる。grid で流すと列幅が最長の
-          チップに揃って短いチップの右に空白が残るので、行ごとに独立した
-          flex にする。
-
-          少ないときは1行にする。絞り込みでチップが数個に減ったときに2行へ
-          割ると、横に余白があるのに縦に並んでしまう。
-        */}
-          <div className="scrollbar-hide overflow-x-auto">
-            <div className="flex w-max flex-col gap-1.5">
-              {splitIntoRows(tagChips, tagChipRowCount(tagChips.length)).map(
-                (row, rowIndex) => (
-                  <div
-                    // biome-ignore lint/suspicious/noArrayIndexKey: 行は固定順で再並びしない
-                    key={rowIndex}
-                    className="flex items-center gap-1.5"
-                  >
-                    {row.map((chip) => (
-                      <Chip
-                        key={chip.id}
-                        href={href({ tagId: chip.tagId })}
-                        active={params.tagId === chip.tagId}
-                        label={chip.label}
-                        count={chip.count}
-                      />
-                    ))}
-                  </div>
-                )
-              )}
-            </div>
+          <div className="mb-2">
+            <Chip
+              href={href({ tagId: null })}
+              active={params.tagId === null}
+              label="すべて"
+              count={forTagCounts.length}
+            />
+            {params.tagId && !tags.some((t) => t.id === params.tagId) && (
+              <span className="ml-2 text-sm">カテゴリーを絞り込み中</span>
+            )}
+          </div>
+          <div className="council-grid">
+            {tagChips.map((chip) => (
+              <Chip
+                key={chip.id}
+                href={href({ tagId: chip.tagId })}
+                active={params.tagId === chip.tagId}
+                label={chip.label}
+                count={chip.count}
+              />
+            ))}
           </div>
         </section>
 

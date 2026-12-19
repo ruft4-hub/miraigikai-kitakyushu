@@ -1,6 +1,5 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { DietSession } from "@/features/diet-sessions/shared/types";
@@ -30,43 +29,19 @@ export function PreviousSessionSection({
   }
 
   const sessionBillsUrl = routes.kokkaiSessionBills(session.slug);
-  const startDate = new Date(session.start_date);
-  const endDate = new Date(session.end_date);
-  const sessionDescription = `${startDate.getFullYear()}.${startDate.getMonth() + 1}月〜${endDate.getMonth() + 1}月に実施された${session.name}`;
-
   return (
-    <section className="flex flex-col gap-6">
-      {/* Archiveヘッダー */}
-      <div className="flex flex-col gap-1">
-        <h2>
-          <Image
-            src="/icons/archive-typography.svg"
-            alt="Archive"
-            width={156}
-            height={36}
-            priority
-          />
-        </h2>
-        <p className="text-sm font-bold text-primary-accent">
-          過去の市議会に提出された議案
-        </p>
-      </div>
-
-      {/* セクションヘッダー（リンク付き） */}
-      <div className="flex flex-col gap-1.5">
+    <section className="flex flex-col gap-5">
+      <h2 className="text-2xl font-bold text-primary-accent">過去の議案</h2>
+      <div>
         <Link href={sessionBillsUrl as Route} className="group">
-          <h3 className="text-[22px] font-bold text-black leading-[1.48] flex items-center gap-1.5">
-            <span className="flex items-center gap-4">
-              {session.name}
-              の掲載議案
-              <span className="shrink-0">{totalBillCount}件</span>
+          <h3 className="flex items-center gap-2 text-lg font-bold text-black">
+            <span>{session.name}</span>
+            <span className="shrink-0 whitespace-nowrap text-base">
+              掲載{totalBillCount}件
             </span>
             <ChevronRight className="h-6 w-6 text-gray-600 group-hover:translate-x-0.5 transition-transform" />
           </h3>
         </Link>
-        <p className="text-xs font-medium text-mirai-text">
-          {sessionDescription}
-        </p>
       </div>
 
       {/* 議案カードリスト */}

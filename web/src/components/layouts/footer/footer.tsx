@@ -4,6 +4,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { EXTERNAL_LINKS } from "@/config/external-links";
 import { isInterviewPage } from "@/lib/page-layout-utils";
 import { routes } from "@/lib/routes";
 import { policyLinks, primaryLinks } from "./footer.config";
@@ -18,6 +19,12 @@ export function Footer() {
   return (
     <footer className="bg-mirai-gradient text-slate-900">
       <div className="mx-auto flex w-full max-w-[500px] flex-col items-center px-6 py-14 pb-20 text-center">
+        <a
+          href="#page-top"
+          className="mb-6 inline-block rounded-full bg-white px-5 py-3 font-bold text-primary-accent"
+        >
+          ページ上部へ戻る ↑
+        </a>
         <FooterLogoSection />
         <FooterPrimaryLinks />
         <FooterPolicies />
@@ -119,7 +126,12 @@ function FooterCopyright() {
         </a>
       </p>
       <p className="mb-3 text-xs">
-        <a href="mailto:enes878274@gmail.com" className="underline">
+        <a
+          href={EXTERNAL_LINKS.REPORT}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
           お問い合わせ
         </a>
       </p>
