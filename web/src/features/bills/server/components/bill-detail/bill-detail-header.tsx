@@ -94,10 +94,8 @@ export async function BillDetailHeader({
           </div>
         )}
 
-        <p className="text-sm text-muted-foreground font-medium mb-4">
-          {bill.name}
-        </p>
-        {reviewState !== "reviewed" && (
+        {(reviewState === "ai_generated" ||
+          (bill.is_sample && reviewState === "in_review")) && (
           <div className="mb-4">
             <ReviewStateBanner
               state={reviewState}

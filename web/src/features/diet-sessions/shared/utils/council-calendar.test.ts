@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { councilCalendar } from "./council-calendar";
 import { calculateSessionProgress } from "./session-progress";
 
@@ -62,4 +62,33 @@ it("定例会と臨時会の区別で開催判定を変えない", () => {
       end_date: "2026-12-11",
     }).status
   ).toBe("会期中");
+});
+
+import { getJapanTime } from "@/lib/utils/date";
+
+it("日本時間の午前0時に当日の予定を切り替え、登録外・会期外には出さない", () => {
+  vi.useFakeTimers();
+  try {
+    for (const [instant, day, word] of [
+      ["20T14:59:59", 20, undefined],
+      ["20T15:00:00", 21, "再議"],
+      ["21T15:00:00", 22, "付託"],
+      ["22T15:00:00", 23, "採決"],
+      ["23T15:00:00", 24, undefined],
+    ] as const) {
+      vi.setSystemTime(new Date(`2026-12-${instant}Z`));
+      const now = getJapanTime();
+      expect(now.getDate()).toBe(day);
+      const date = `2026-12-${now.getDate()}`;
+      const { agenda } = councilCalendar(date, meeting);
+      if (word) expect(agenda).toContain(word);
+      else expect(agenda).toBeUndefined();
+      expect(councilCalendar(date, null).agenda).toBeUndefined();
+      expect(
+        councilCalendar(date, { ...meeting, session_type: "regular" }).agenda
+      ).toBeUndefined();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

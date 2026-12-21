@@ -144,3 +144,64 @@ describe("BillOfficialInfo", () => {
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 });
+
+it.each([
+  "議員提出議案第27号",
+  "議案第157号",
+])("提出区分を保持し、番号だけで再議書を紐づけない %s", (number) => {
+  const { container } = render(
+    <BillOfficialInfo
+      bill={createMockBill({
+        is_sample: false,
+        bill_number: number,
+        name: "条例の改正について",
+      })}
+    />
+  );
+  expect(container.querySelector("dd")?.textContent).toBe(
+    `${number}　条例の改正について`
+  );
+  expect(screen.queryByText("再議書の件名")).toBeNull();
+});
+it("第157号の共通件名と再議書を併記する", () => {
+  render(
+    <BillOfficialInfo
+      bill={createMockBill({
+        is_sample: false,
+        id: "51cde74b-5e30-5695-b1fa-9d954c6082ba",
+        bill_number: "議案第157号",
+        name: "指定管理者の指定について(北九州市立黒崎文化ホール等)",
+      })}
+    />
+  );
+  expect(screen.getByText(/黒崎文化ホール/)).toBeInTheDocument();
+  expect(screen.getByText("再議書の件名")).toHaveAttribute(
+    "href",
+    "https://www.city.kitakyushu.lg.jp/files/001243567.pdf"
+  );
+});
+it.each([
+  ["standard", false],
+  ["standard", true],
+  ["ai_generated", false],
+] as const)("確認中の行を出さず共通の注意を表示する %s %s", (article_kind, is_review_completed) => {
+  const { container } = render(
+    <BillOfficialInfo
+      bill={createMockBill({
+        is_sample: false,
+        article_kind,
+        is_review_completed,
+      })}
+    />
+  );
+  expect(screen.queryByText("解説の確認状況：確認中")).toBeNull();
+  expect(
+    screen.getByText(
+      "本記事は北九州市議会の公式資料をもとに作成しています。今後の議会の動向や公式資料の確認状況に応じて、解説内容や議決結果などを更新・修正する場合がございます。"
+    )
+  ).toBeInTheDocument();
+  const text = container.textContent || "";
+  expect(text.indexOf("本記事は北九州市議会")).toBeGreaterThan(
+    text.indexOf("公式情報源")
+  );
+});
