@@ -29,6 +29,9 @@ export function BillOfficialInfo({ bill }: { bill: BillWithContent }) {
   if (bill.is_sample) return null;
 
   const number = bill.bill_number?.trim();
+  const isReconsidered =
+    bill.id === "51cde74b-5e30-5695-b1fa-9d954c6082ba" &&
+    number === "議案第157号";
   const name = bill.name?.trim();
   const showNumber = number && !name?.startsWith(number);
   const sourceUrl = getSafeOfficialUrl(bill.source_url);
@@ -48,33 +51,32 @@ export function BillOfficialInfo({ bill }: { bill: BillWithContent }) {
             {showNumber && <span>{number}</span>}
             {showNumber && name && "　"}
             {name || (!number && "情報未登録")}
-            {bill.id === "51cde74b-5e30-5695-b1fa-9d954c6082ba" &&
-              number === "議案第157号" && (
-                <div className="mt-2 space-y-1 text-mirai-text-secondary">
-                  <p>
-                    <a
-                      className="text-primary-accent underline"
-                      href="https://www.city.kitakyushu.lg.jp/files/001240172.pdf#page=213"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      定例会議案書（210頁）
-                    </a>
-                    では第156号と共通の件名です。第157号の対象は北九州市小倉城、小倉城庭園、北九州市立勝山公園、北九州市立あさの汐風公園です。
-                  </p>
-                  <p>
-                    <a
-                      className="text-primary-accent underline"
-                      href="https://www.city.kitakyushu.lg.jp/files/001243567.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      再議書の件名
-                    </a>
-                    ：{number}　指定管理者の指定について（北九州市小倉城等）
-                  </p>
-                </div>
-              )}
+            {isReconsidered && (
+              <div className="mt-2 space-y-1 text-mirai-text-secondary">
+                <p>
+                  <a
+                    className="text-primary-accent underline"
+                    href="https://www.city.kitakyushu.lg.jp/files/001240172.pdf#page=213"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    定例会議案書（210頁）
+                  </a>
+                  では第156号と共通の件名です。第157号の対象は北九州市小倉城、小倉城庭園、北九州市立勝山公園、北九州市立あさの汐風公園です。
+                </p>
+                <p>
+                  <a
+                    className="text-primary-accent underline"
+                    href="https://www.city.kitakyushu.lg.jp/files/001243567.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    再議書の件名
+                  </a>
+                  ：{number}　指定管理者の指定について（北九州市小倉城等）
+                </p>
+              </div>
+            )}
           </dd>
         </div>
         <div className="flex justify-between gap-4">
@@ -112,6 +114,16 @@ export function BillOfficialInfo({ bill }: { bill: BillWithContent }) {
               className="text-primary-accent underline"
             >
               議決結果の公式資料（外部サイト）
+            </a>
+          )}
+          {isReconsidered && resultSourceUrl && (
+            <a
+              className="text-primary-accent underline"
+              href="https://www.city.kitakyushu.lg.jp/files/001244448.pdf#page=1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              12月23日 再議の議決結果（北九州市議会・PDF）
             </a>
           )}
         </div>

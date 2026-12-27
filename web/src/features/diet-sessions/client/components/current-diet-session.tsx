@@ -10,9 +10,11 @@ import { calculateSessionProgress } from "../../shared/utils/session-progress";
 
 export function CurrentDietSession({
   session,
+  previous,
   now,
 }: {
   session: DietSession | null | undefined;
+  previous?: DietSession | null;
   now: Date;
 }) {
   const day = [
@@ -20,6 +22,38 @@ export function CurrentDietSession({
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
+  // null は登録会期なし、undefined は取得失敗。日程だけで閉会実績は判断しない。
+  if (
+    session === null &&
+    previous &&
+    !previous.is_sample &&
+    previous.start_date <= previous.end_date &&
+    previous.end_date < day
+  ) {
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium text-stone-600">直近の登録会期</p>
+        <p className="font-bold">{previous.name}</p>
+        <p className="text-sm">
+          <time dateTime={previous.start_date}>
+            {previous.start_date.replaceAll("-", "/")}
+          </time>
+          {" → "}
+          <time dateTime={previous.end_date}>
+            {previous.end_date.replaceAll("-", "/")}
+          </time>
+        </p>
+        <a
+          href={scheduleUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-fit py-1 text-sm font-medium text-primary-accent underline underline-offset-4"
+        >
+          公式日程を確認する
+        </a>
+      </div>
+    );
+  }
   const info = councilCalendar(day, session);
   return (
     <div className="flex flex-col gap-3">
