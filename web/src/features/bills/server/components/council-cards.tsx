@@ -7,11 +7,12 @@ import type { BillTag } from "../../shared/types";
 import { councilGroups } from "../../shared/utils/council-groups";
 import type { CouncilCard } from "../loaders/get-council-cards";
 
-type Props = { bills: CouncilCard[]; tags: BillTag[] };
-export function CouncilCards({ bills, tags }: Props) {
+type Card = CouncilCard & { sessionName?: string };
+type Props = { bills: Card[]; tags: BillTag[]; featured: Card[] };
+export function CouncilCards({ bills, tags, featured }: Props) {
   const groups = councilGroups(tags, bills);
-  const featured = bills.filter((b) => b.featured);
-  function list(items: CouncilCard[], category?: BillTag) {
+
+  function list(items: Card[], category?: BillTag) {
     return items.map((b) => {
       const date = b.decisionDate || b.submitted;
       return (
@@ -26,6 +27,9 @@ export function CouncilCards({ bills, tags }: Props) {
               <span className="rounded-md bg-amber-200 px-2 py-1 font-bold">
                 注目
               </span>
+            )}
+            {category && b.sessionName && (
+              <span className="text-stone-600">{b.sessionName}</span>
             )}
             <span className="font-medium">{b.number}</span>
             {b.decided && (

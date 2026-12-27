@@ -3,19 +3,23 @@ import { createAdminClient } from "@mirai-gikai/supabase";
 import { unstable_cache } from "next/cache";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { getVisibleSampleFlags } from "@/lib/sample-data-visibility";
 
 const load = unstable_cache(
-  async (sessionId: string, level: DifficultyLevelEnum) => {
-    const { data, error } = await createAdminClient()
+  async (sessionId: string | string[], level: DifficultyLevelEnum) => {
+    const query = createAdminClient()
       .from("bills")
       .select(
         "id,bill_number,name,is_featured,status,decision_result,decision_date,submitted_date,bill_contents!inner(title,summary),bills_tags(tags(id,featured_priority))"
       )
-      .eq("diet_session_id", sessionId)
       .eq("publish_status", "published")
-      .in("is_sample", getVisibleSampleFlags())
-      .eq("bill_contents.difficulty_level", level)
+      .in("is_sample", [false])
+      .eq("bill_contents.difficulty_level", level);
+    // 過去分は指定会期の注目議案だけを取得する。
+    const scoped =
+      typeof sessionId === "string"
+        ? query.eq("diet_session_id", sessionId)
+        : query.in("diet_session_id", sessionId).eq("is_featured", true);
+    const { data, error } = await scoped
       .order("submitted_date", { ascending: false, nullsFirst: false })
       .order("id");
     if (error) throw error;
@@ -38,13 +42,13 @@ const load = unstable_cache(
       };
     });
   },
-  ["council-cards-v1", getVisibleSampleFlags().join(",")],
+  ["council-cards-v2"],
   { revalidate: 600, tags: [CACHE_TAGS.BILLS] }
 );
 
 export type CouncilCard = Awaited<ReturnType<typeof load>>[number];
 export async function getCouncilCards(
-  sessionId: string,
+  sessionId: string | string[],
   level: DifficultyLevelEnum
 ) {
   try {

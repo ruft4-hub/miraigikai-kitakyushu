@@ -58,3 +58,34 @@ it("公開・会期・難易度・非サンプルに限定し、内部列と議�
   ]);
   expect(JSON.stringify(result)).not.toContain("INTERNAL");
 });
+
+it("集計期間より前は公開中の非サンプルの注目だけを会期横断で取得する", async () => {
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    data: [
+      {
+        id: "old",
+        is_featured: true,
+        status: "decided",
+        bill_contents: [{ title: "過去の注目" }],
+        bills_tags: [],
+      },
+    ],
+    error: null,
+  };
+  from.mockReturnValue(query);
+  expect(await getCouncilCards(["past", "older"], "normal")).toMatchObject([
+    { id: "old", featured: true },
+  ]);
+  expect(query.in).toHaveBeenCalledWith("diet_session_id", ["past", "older"]);
+  expect(query.in).toHaveBeenCalledWith("is_sample", [false]);
+  expect(query.eq).toHaveBeenCalledWith("is_featured", true);
+  expect(query.eq).toHaveBeenCalledWith("publish_status", "published");
+  expect(query.eq).toHaveBeenCalledWith(
+    "bill_contents.difficulty_level",
+    "normal"
+  );
+});

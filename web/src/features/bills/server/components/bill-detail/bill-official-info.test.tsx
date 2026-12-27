@@ -168,11 +168,22 @@ it("第157号の共通件名と再議書を併記する", () => {
     <BillOfficialInfo
       bill={createMockBill({
         is_sample: false,
+        status: "decided",
+        result_source_url:
+          "https://www.city.kitakyushu.lg.jp/files/001232635.pdf#page=1",
         id: "51cde74b-5e30-5695-b1fa-9d954c6082ba",
         bill_number: "議案第157号",
         name: "指定管理者の指定について(北九州市立黒崎文化ホール等)",
       })}
     />
+  );
+  expect(screen.getByText(/12月23日 再議/)).toHaveAttribute(
+    "href",
+    "https://www.city.kitakyushu.lg.jp/files/001244448.pdf#page=1"
+  );
+  expect(screen.getByText(/議決結果の公式資料/)).toHaveAttribute(
+    "href",
+    "https://www.city.kitakyushu.lg.jp/files/001232635.pdf#page=1"
   );
   expect(screen.getByText(/黒崎文化ホール/)).toBeInTheDocument();
   expect(screen.getByText("再議書の件名")).toHaveAttribute(

@@ -19,21 +19,24 @@ import {
   councilGroups,
   singleCategoryTags,
 } from "@/features/bills/shared/utils/council-groups";
+import { homeSessions } from "@/features/bills/shared/utils/home-sessions";
 import { countTagChipItems } from "@/features/bills/shared/utils/tag-chip-items";
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
+import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
 import { routes } from "@/lib/routes";
 import { getJapanTime } from "@/lib/utils/date";
 
 export default async function Home() {
   const now = getJapanTime();
-  const [directory, current, level, tags, rawSuggestions, planned] =
+  const [directory, current, previous, level, tags, rawSuggestions, planned] =
     await Promise.all([
       getSessionDirectory(),
       getCurrentDietSession(now).catch(() => {
         console.error("Failed to load council calendar");
         return undefined;
       }),
+      getLatestClosedDietSession(now).catch(() => null),
       getDifficultyLevel(),
       getFeaturedTags(),
       getSuggestableBills(),
@@ -43,9 +46,33 @@ export default async function Home() {
     ...b,
     tags: singleCategoryTags(b.tags),
   }));
-  const latest = directory?.[0];
-  const cards = latest ? await getCouncilCards(latest.session.id, level) : null;
-  const verified = latest && cards?.length === latest.billCount ? cards : null;
+  const { current: sessions, past } = homeSessions(directory ?? []);
+  const [pages, olderHot] = await Promise.all([
+    Promise.all(
+      sessions.map(({ session }) => getCouncilCards(session.id, level))
+    ),
+    past.length
+      ? getCouncilCards(
+          past.map(({ session }) => session.id),
+          level
+        )
+      : [],
+  ]);
+  const verified =
+    sessions.length > 0 &&
+    pages.every((page, i) => page?.length === sessions[i].billCount)
+      ? pages.flatMap((page, i) =>
+          (page ?? []).map((bill) => ({
+            ...bill,
+            sessionName:
+              sessions.length > 1 ? sessions[i].session.name : undefined,
+          }))
+        )
+      : null;
+  const featured = [
+    ...(verified ?? []).filter((b) => b.featured),
+    ...(olderHot ?? []),
+  ];
   const groups = councilGroups(tags, verified ?? []);
   return (
     <>
@@ -56,26 +83,31 @@ export default async function Home() {
           <span className="inline-block">もっとわかりやすく。</span>
         </h1>
         <section className="space-y-3 rounded-2xl bg-mirai-light-gradient p-4 sm:p-5">
-          <CurrentDietSession session={current} now={now} />
-          {latest ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/15 pt-3">
-              <div>
-                <p className="text-xs font-medium text-stone-600">
-                  最新の掲載会期
-                </p>
-                <h2 className="font-bold">
-                  {latest.session.name}
-                  {latest.session.is_sample ? "（サンプル）" : ""}
-                </h2>
-              </div>
-              <Link
-                href={routes.kokkaiSessionBills(latest.session.slug) as Route}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-accent px-4 text-sm font-bold text-white hover:underline"
+          <CurrentDietSession session={current} previous={previous} now={now} />
+          {sessions.length ? (
+            sessions.map((latest, index) => (
+              <div
+                key={latest.session.id}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/15 pt-3"
               >
-                全{latest.billCount}議案を見る
-                <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
+                <div>
+                  <p className="text-xs font-medium text-stone-600">
+                    {index === 0 ? "最新の掲載会期" : "掲載会期"}
+                  </p>
+                  <h2 className="font-bold">
+                    {latest.session.name}
+                    {latest.session.is_sample ? "（サンプル）" : ""}
+                  </h2>
+                </div>
+                <Link
+                  href={routes.kokkaiSessionBills(latest.session.slug) as Route}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-accent px-4 text-sm font-bold text-white hover:underline"
+                >
+                  全{latest.billCount}議案を見る
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+            ))
           ) : (
             <p>
               {directory
@@ -88,7 +120,7 @@ export default async function Home() {
           <nav aria-label="カテゴリー別の議案" className="mt-5">
             <h2 className="mb-2 text-base font-bold">カテゴリーから探す</h2>
             <div className="flex flex-wrap gap-2">
-              {verified.some((b) => b.featured) && (
+              {featured.length > 0 && (
                 <a
                   href="#featured"
                   className="flex min-h-10 items-center rounded-full bg-amber-300 px-3 text-sm font-bold text-stone-900"
@@ -112,7 +144,8 @@ export default async function Home() {
               </div>
             </div>
             <p className="mt-2 text-xs text-stone-600">
-              最新の掲載会期の議案を、主な目的ごとに分類しています。
+              上記の会期の全{verified.length}
+              議案を、主な目的ごとに分類しています。
             </p>
           </nav>
         )}
@@ -123,9 +156,14 @@ export default async function Home() {
           />
         </div>
         {verified ? (
-          <CouncilCards bills={verified} tags={tags} />
+          <>
+            {olderHot === null && (
+              <p>過去の会期の注目議案を読み込めませんでした。</p>
+            )}
+            <CouncilCards bills={verified} tags={tags} featured={featured} />
+          </>
         ) : (
-          latest && (
+          sessions.length > 0 && (
             <p>
               議案を読み込めませんでした。上の会期リンクからご確認ください。
             </p>
@@ -135,9 +173,9 @@ export default async function Home() {
           <ComingSoonSection bills={planned} />
         </div>
       </Container>
-      {directory && directory.length > 1 && (
+      {past.length > 0 && (
         <Container className="bg-mirai-surface-muted py-7">
-          <PastSessionList sessions={directory.slice(1)} heading="過去の議案" />
+          <PastSessionList sessions={past} heading="過去の議案" />
         </Container>
       )}
       <Container>
