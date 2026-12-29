@@ -1,5 +1,6 @@
 import { Progress } from "@/components/ui/progress";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { SessionPeriod } from "@/features/diet-sessions/shared/session-period";
+import { formatUiDate } from "@/lib/utils/date";
 import type { DietSession } from "../../shared/types";
 import {
   councilCalendar,
@@ -35,13 +36,7 @@ export function CurrentDietSession({
         <p className="text-sm font-medium text-stone-600">直近の登録会期</p>
         <p className="font-bold">{previous.name}</p>
         <p className="text-sm">
-          <time dateTime={previous.start_date}>
-            {previous.start_date.replaceAll("-", "/")}
-          </time>
-          {" → "}
-          <time dateTime={previous.end_date}>
-            {previous.end_date.replaceAll("-", "/")}
-          </time>
+          <SessionPeriod session={previous} />
         </p>
         <a
           href={scheduleUrl}
@@ -139,10 +134,10 @@ function SessionProgressBar({
       {/* パーセンテージ単独だと目標額のように読まれるので、日付を両端に置く。 */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-bold text-mirai-text-secondary">
         <span className="whitespace-nowrap">
-          {formatDateWithDots(session.start_date)} 会期初日
+          {formatUiDate(session.start_date)} 会期初日
         </span>
         <span className="whitespace-nowrap">
-          {formatDateWithDots(session.end_date)} 閉会予定
+          {formatUiDate(session.end_date)} 閉会予定
         </span>
       </div>
     </div>

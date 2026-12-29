@@ -1,8 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import type { SessionBillCard } from "@/features/bills/shared/types";
+import { SessionPeriod } from "@/features/diet-sessions/shared/session-period";
 import { additionalSessionType } from "@/features/diet-sessions/shared/utils/session-type-label";
 import type { DietSession } from "../../shared/types";
-import { formatSessionPeriod } from "../../shared/utils/format-session-period";
 import { BillListWithStatusFilter } from "./bill-list-with-status-filter";
 
 type Props = {
@@ -32,10 +32,6 @@ export function DietSessionBillList({ session, bills }: Props) {
   })();
 
   const typeLabel = additionalSessionType(session);
-  const sessionDescription = formatSessionPeriod(
-    session.start_date,
-    session.end_date
-  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,7 +44,7 @@ export function DietSessionBillList({ session, bills }: Props) {
           </span>
         </h2>
         <p className="text-xs font-medium text-mirai-text">
-          {sessionDescription}
+          <SessionPeriod session={session} />
         </p>
         {typeLabel && (
           <p className="text-sm font-medium text-mirai-text">

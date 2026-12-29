@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { formatSessionPeriod } from "@/features/diet-sessions/shared/utils/format-session-period";
+import { SessionPeriod } from "@/features/diet-sessions/shared/session-period";
 import { additionalSessionType } from "@/features/diet-sessions/shared/utils/session-type-label";
 import { routes } from "@/lib/routes";
 import type { getSessionDirectory } from "../loaders/get-session-directory";
@@ -55,10 +55,7 @@ export function PastSessionList({
                       </span>
                     )}
                     <span className="text-xs font-medium text-mirai-text-muted">
-                      {formatSessionPeriod(
-                        session.start_date,
-                        session.end_date
-                      )}
+                      <SessionPeriod session={session} />
                     </span>
                   </div>
                   <span className="shrink-0 text-[13px] font-bold text-mirai-text-secondary">

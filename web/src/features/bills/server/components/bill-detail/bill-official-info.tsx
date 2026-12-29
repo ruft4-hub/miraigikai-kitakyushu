@@ -119,7 +119,7 @@ export function BillOfficialInfo({ bill }: { bill: BillWithContent }) {
           {isReconsidered && resultSourceUrl && (
             <a
               className="text-primary-accent underline"
-              href="https://www.city.kitakyushu.lg.jp/files/001244448.pdf#page=1"
+              href="https://www.city.kitakyushu.lg.jp/files/001244730.pdf#page=1"
               target="_blank"
               rel="noopener noreferrer"
             >

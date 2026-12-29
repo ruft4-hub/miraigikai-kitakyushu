@@ -1,3 +1,5 @@
+import { formatUiDate } from "@/lib/utils/date";
+
 interface BillDecisionInfoProps {
   decisionResult: string | null;
   decisionDate: string | null;
@@ -18,16 +20,7 @@ export function BillDecisionInfo({
         </div>
         <div className="flex items-center justify-between gap-4">
           <dt className="text-mirai-text-secondary">議決日</dt>
-          <dd>
-            {decisionDate
-              ? new Intl.DateTimeFormat("ja-JP", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                  timeZone: "Asia/Tokyo",
-                }).format(new Date(decisionDate))
-              : "情報未登録"}
-          </dd>
+          <dd>{decisionDate ? formatUiDate(decisionDate) : "情報未登録"}</dd>
         </div>
       </dl>
     </div>

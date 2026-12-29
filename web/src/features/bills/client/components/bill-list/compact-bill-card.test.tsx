@@ -9,7 +9,7 @@ import {
 import { CompactBillCard } from "./compact-bill-card";
 
 /** 日付の行だけを狙う。行全体に一致させて、ステータスバッジの文言と混ざらないようにする。 */
-const DATE_LINE = /^\d{4}\.\d+\.\d+ 提出$/;
+const DATE_LINE = /^\d{4}\/\d{2}\/\d{2} 提出$/;
 
 describe("CompactBillCard", () => {
   it("わかりやすいタイトルがあればそれを見出しにする", () => {
@@ -74,7 +74,7 @@ describe("CompactBillCard", () => {
       />
     );
 
-    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 提出");
+    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026/02/03 提出");
   });
 
   it("未可決の議案でも提出日には「提出」を添える", () => {
@@ -87,7 +87,7 @@ describe("CompactBillCard", () => {
       />
     );
 
-    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 提出");
+    expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026/02/03 提出");
   });
 
   // 可決済みでも提出日が無いことはある。ステータスバッジと取り違えない。

@@ -25,7 +25,7 @@ it("年明けは直近の登録情報だけを案内し閉会を断定しない"
     <CurrentDietSession session={null} previous={previous} now={now} />
   );
   expect(container.textContent).toContain(
-    "直近の登録会期冬の臨時会2030/12/29 → 2030/12/31"
+    "直近の登録会期冬の臨時会2030/12/29 〜 から2030/12/31まで"
   );
   expect(container.textContent).not.toMatch(/閉会|確認中|会期中/);
   expect(

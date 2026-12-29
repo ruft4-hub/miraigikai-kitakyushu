@@ -179,7 +179,7 @@ it("第157号の共通件名と再議書を併記する", () => {
   );
   expect(screen.getByText(/12月23日 再議/)).toHaveAttribute(
     "href",
-    "https://www.city.kitakyushu.lg.jp/files/001244448.pdf#page=1"
+    "https://www.city.kitakyushu.lg.jp/files/001244730.pdf#page=1"
   );
   expect(screen.getByText(/議決結果の公式資料/)).toHaveAttribute(
     "href",
