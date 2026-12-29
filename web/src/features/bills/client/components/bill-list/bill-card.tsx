@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { RubySafeLineClamp } from "@/components/ruby-safe-line-clamp";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { formatUiDate } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
@@ -57,14 +57,14 @@ export function BillCard({ bill }: BillCardProps) {
                   </>
                 )}
               </CardTitle>
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <div className="flex gap-1.5">
                   <BillStatusBadge status={bill.status} className="w-fit" />
                   <BillProposalTypeBadge proposalType={bill.proposal_type} />
                 </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <div className="whitespace-nowrap tabular-nums flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   {bill.submitted_date && (
-                    <time>{formatDateWithDots(bill.submitted_date)} 提出</time>
+                    <time>{formatUiDate(bill.submitted_date)} 提出</time>
                   )}
                 </div>
               </div>

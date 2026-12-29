@@ -406,3 +406,97 @@ html {
       );
   }
 }
+
+/* 議案解説の表だけをスクロールさせ、金額は億・万の境界で折り返す。 */
+.markdown-content .bill-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block-end: 1rem;
+}
+.bill-table table {
+  width: 100%;
+}
+.bill-table :is(th, td) {
+  padding: 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid #e7e5e4;
+  word-break: normal;
+  min-width: 4.5em;
+}
+.bill-table th {
+  background: #faf8f1;
+}
+.bill-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+.bill-item .bill-money {
+  margin-inline-start: auto;
+}
+.bill-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bill-amount {
+  display: block;
+  word-break: normal;
+  line-height: 1.55;
+}
+.bill-group {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bill-table:has(.bill-money) :is(th, td) {
+  padding-inline: clamp(0.2rem, 1vw, 0.5rem);
+  min-width: 3.5em;
+}
+.bill-table:has(.bill-money) td.bill-money {
+  min-width: 5.5em;
+}
+.bill-table .bill-group {
+  white-space: nowrap;
+  max-width: none;
+}
+.markdown-content .bill-table:has(.bill-wide-money) {
+  container-type: inline-size;
+}
+@container (width < 26em) {
+  .bill-wide-money,
+  .bill-wide-money tbody,
+  .bill-wide-money tr {
+    display: block;
+  }
+  .bill-wide-money thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .bill-wide-money td[data-heading] {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    padding-block: 0.25em;
+  }
+  .bill-wide-money td[data-heading]::before {
+    content: attr(data-heading) / "";
+    font-size: 0.875em;
+    color: #57534e;
+  }
+  .bill-wide-money td:first-child {
+    background: #faf8f1;
+    font-weight: 600;
+  }
+  .bill-wide-money .bill-amount {
+    margin-inline-start: auto;
+  }
+}
+.bill-calendar {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

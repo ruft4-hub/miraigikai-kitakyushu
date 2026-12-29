@@ -3,7 +3,7 @@ import Link from "next/link";
 import { RubySafeLineClamp } from "@/components/ruby-safe-line-clamp";
 import { Card } from "@/components/ui/card";
 import { routes } from "@/lib/routes";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { formatUiDate } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
@@ -55,8 +55,8 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
                 <BillProposalTypeBadge proposalType={bill.proposal_type} />
               </div>
               {bill.submitted_date && (
-                <span className="text-xs font-medium text-mirai-text-muted">
-                  {formatDateWithDots(bill.submitted_date)} 提出
+                <span className="whitespace-nowrap tabular-nums text-xs font-medium text-mirai-text-muted">
+                  {formatUiDate(bill.submitted_date)} 提出
                 </span>
               )}
             </div>

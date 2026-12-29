@@ -1,7 +1,7 @@
 import { ChevronRight, Flame } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { formatUiDate } from "@/lib/utils/date";
 import { MoreCouncilCards } from "../../client/components/more-council-cards";
 import type { BillTag } from "../../shared/types";
 import { councilGroups } from "../../shared/utils/council-groups";
@@ -39,8 +39,7 @@ export function CouncilCards({ bills, tags, featured }: Props) {
             )}
             {date && (
               <span className="text-stone-600">
-                {b.decisionDate ? "議決日" : "提出日"}{" "}
-                {formatDateWithDots(date)}
+                {b.decisionDate ? "議決日" : "提出日"} {formatUiDate(date)}
               </span>
             )}
           </div>

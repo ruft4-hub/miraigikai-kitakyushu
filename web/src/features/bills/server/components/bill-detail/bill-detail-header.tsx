@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_DIFFICULTY } from "@/features/bill-difficulty/shared/types";
 import { getInterviewLPLink } from "@/features/interview-config/shared/utils/interview-links";
 import { routes } from "@/lib/routes";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { formatUiDate } from "@/lib/utils/date";
 import { BillDetailShareButton } from "../../../client/components/bill-detail/bill-detail-share-button";
 import { ReviewStateBanner } from "../../../client/components/bill-detail/review-state-banner";
 import { ReviewCompleteBadge } from "../../../client/components/bill-detail/review-status-banner";
@@ -67,14 +67,14 @@ export async function BillDetailHeader({
             )}
           </h1>
         )}
-        <div className="flex flex-row gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           <div className="flex gap-1.5">
             <BillStatusBadge status={bill.status} className="w-fit" />
             <BillProposalTypeBadge proposalType={bill.proposal_type} />
           </div>
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <div className="whitespace-nowrap tabular-nums flex items-center gap-2 text-xs font-medium text-muted-foreground">
             {bill.submitted_date && (
-              <time>{formatDateWithDots(bill.submitted_date)} 提出</time>
+              <time>{formatUiDate(bill.submitted_date)} 提出</time>
             )}
           </div>
         </div>

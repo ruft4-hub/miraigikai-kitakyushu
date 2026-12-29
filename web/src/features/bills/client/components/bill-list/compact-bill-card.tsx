@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
-import { formatDateWithDots } from "@/lib/utils/date";
+import { formatUiDate } from "@/lib/utils/date";
 import type { SessionBillCard } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
 import { ReviewCompleteBadge } from "../bill-detail/review-status-banner";
@@ -35,14 +35,14 @@ export function CompactBillCard({ bill, className }: CompactBillCardProps) {
               </>
             )}
           </h3>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="flex gap-1.5">
               <BillStatusBadge status={bill.status} className="w-fit" />
               <BillProposalTypeBadge proposalType={bill.proposal_type} />
             </div>
             {bill.submitted_date && (
-              <span className="text-xs text-muted-foreground">
-                {formatDateWithDots(bill.submitted_date)} 提出
+              <span className="whitespace-nowrap tabular-nums text-xs text-muted-foreground">
+                {formatUiDate(bill.submitted_date)} 提出
               </span>
             )}
           </div>

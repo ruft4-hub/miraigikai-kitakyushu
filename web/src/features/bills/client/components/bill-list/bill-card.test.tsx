@@ -142,7 +142,9 @@ describe("BillCard", () => {
       <BillCard bill={createMockBill({ submitted_date: "2026-02-03" })} />
     );
 
-    expect(container.querySelector("time")).toHaveTextContent("2026.2.3 提出");
+    expect(container.querySelector("time")).toHaveTextContent(
+      "2026/02/03 提出"
+    );
   });
 
   /*

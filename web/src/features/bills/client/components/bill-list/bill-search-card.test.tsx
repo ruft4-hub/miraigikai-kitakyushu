@@ -95,13 +95,13 @@ describe("BillSearchCard", () => {
     const { rerender } = render(
       <BillSearchCard bill={createMockBill({ submitted_date: "2026-02-03" })} />
     );
-    expect(screen.getByText("2026.2.3 提出")).toBeInTheDocument();
+    expect(screen.getByText("2026/02/03 提出")).toBeInTheDocument();
 
     rerender(
       <BillSearchCard bill={createMockBill({ submitted_date: null })} />
     );
     expect(
-      screen.queryByText(/^\d{4}\.\d+\.\d+ 提出$/)
+      screen.queryByText(/^\d{4}\/\d{2}\/\d{2} 提出$/)
     ).not.toBeInTheDocument();
   });
 
