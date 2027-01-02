@@ -1,13 +1,22 @@
-const COUNCIL_GROUPS = [
+// 会議結果の掲載順。jsonb はキー順を保持しないため、並べ替えにだけ使う。
+// 表示する会派は議案ごとの賛否データで決まり、ここにない会派も末尾に表示する。
+const COUNCIL_GROUP_ORDER = [
   "自民党・無所属の会",
   "公明党",
   "市民とともに北九州",
   "日本共産党",
+  "北九州党",
   "北九州会",
   "緑の風",
+  "まるまる戸八会",
   "日本維新の会",
   "変革と成長",
-] as const;
+];
+
+function getCouncilGroupRank(group: string) {
+  const index = COUNCIL_GROUP_ORDER.indexOf(group);
+  return index === -1 ? COUNCIL_GROUP_ORDER.length : index;
+}
 
 const VOTE_LABELS = {
   "○": "賛成",
@@ -68,7 +77,11 @@ export function LocalCouncilVotes({
     return null;
   }
 
-  const votes = voteSymbols as Record<string, unknown>;
+  const votes = Object.entries(voteSymbols).sort(
+    ([a], [b]) => getCouncilGroupRank(a) - getCouncilGroupRank(b)
+  );
+
+  if (votes.length === 0) return null;
 
   const sourceUrl = getOfficialSourceUrl(resultSourceUrl);
 
@@ -82,28 +95,22 @@ export function LocalCouncilVotes({
       </h2>
 
       <div className="divide-y divide-gray-200">
-        {COUNCIL_GROUPS.map((group) => {
-          const symbol = votes[group];
+        {votes.map(([group, symbol]) => (
+          <div
+            key={group}
+            className="flex flex-wrap items-center justify-between gap-2 py-3"
+          >
+            <span className="text-sm font-medium">{group}</span>
 
-          return (
-            <div
-              key={group}
-              className="flex flex-wrap items-center justify-between gap-2 py-3"
-            >
-              <span className="text-sm font-medium">{group}</span>
-
-              {isVoteSymbol(symbol) ? (
-                <span
-                  className={`text-sm font-semibold ${VOTE_COLORS[symbol]}`}
-                >
-                  {symbol} {VOTE_LABELS[symbol]}
-                </span>
-              ) : (
-                <span className="text-sm text-gray-600">データ未確認</span>
-              )}
-            </div>
-          );
-        })}
+            {isVoteSymbol(symbol) ? (
+              <span className={`text-sm font-semibold ${VOTE_COLORS[symbol]}`}>
+                {symbol} {VOTE_LABELS[symbol]}
+              </span>
+            ) : (
+              <span className="text-sm text-gray-600">データ未確認</span>
+            )}
+          </div>
+        ))}
       </div>
 
       <p className="mt-4 text-xs text-gray-600">
